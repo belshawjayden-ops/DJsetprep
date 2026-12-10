@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DJ SetPrep
 
-## Getting Started
+Set preparation workspace for Rekordbox DJs. Next.js (App Router) · TypeScript · Tailwind v4 · Recharts · Zod · Supabase (stage 6).
 
-First, run the development server:
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run typecheck
+npm run lint
+npm test
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+No credentials needed for stages 1 to 5: data is stored in the browser ("local mode") and seeded with a fictional sample library. See `.env.example` for later stages.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/app/                  routes: / (landing), (app)/dashboard|library|import|sets, (auth)/login|signup
+src/components/ui         design-system primitives (Button, Panel, Badge, Stat, EmptyState...)
+src/components/music      KeyBadge, EnergyMeter, CamelotWheel
+src/components/marketing  landing page sections
+src/components/app        app shell (sidebar, topbar) and dashboard
+src/lib/music             Camelot conversion (pure)
+src/lib/domain            Zod schemas (source of truth for types) + selectors
+src/lib/data              WorkspaceRepository interface, local implementation, store
+src/lib/billing           plan definitions and entitlements (Stripe-ready, not live)
+```
 
-## Learn More
+## Build stages
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Design system, landing, app shell, dashboard ✅
+2. Music library
+3. Rekordbox XML import
+4. Set builder
+5. Harmonic engine, energy, transitions, CSV export
+6. Supabase auth, migrations, RLS
