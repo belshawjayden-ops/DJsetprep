@@ -1,5 +1,6 @@
 import { Sidebar } from "@/components/app/sidebar";
 import { Topbar } from "@/components/app/topbar";
+import { Toaster } from "@/components/ui/toast";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
@@ -11,6 +12,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
       </div>
+      <Toaster />
     </div>
   );
 }

@@ -58,7 +58,7 @@ export const PLANS: Record<PlanId, Plan> = {
   pro: {
     id: "pro",
     name: "Pro",
-    monthlyPricePence: 799,
+    monthlyPricePence: 999,
     blurb: "For DJs preparing sets every week.",
     features: [
       "Unlimited saved sets and versions",

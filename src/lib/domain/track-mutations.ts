@@ -1,0 +1,76 @@
+/**
+ * Pure workspace mutations for tracks. The store persists the result.
+ * Deleting tracks also removes them from any set's running order so sets
+ * never reference missing tracks.
+ */
+import type { Track, WorkspaceData } from "./schemas";
+import type { TrackInput } from "./track-input";
+import type { PlanId } from "@/lib/billing/plans";
+import { getEntitlements } from "@/lib/billing/plans";
+
+export class LibraryLimitError extends Error {
+  constructor(public readonly limit: number) {
+    super(`Your plan allows up to ${limit.toLocaleString("en-GB")} tracks.`);
+    this.name = "LibraryLimitError";
+  }
+}
+
+export function assertCanAddTracks(data: WorkspaceData, count: number, plan: PlanId) {
+  const max = getEntitlements(plan).maxLibraryTracks;
+  if (max !== null && data.tracks.length + count > max) throw new LibraryLimitError(max);
+}
+
+export function addTrack(
+  data: WorkspaceData,
+  input: TrackInput,
+  opts: { id: string; now: Date; plan: PlanId },
+): WorkspaceData {
+  assertCanAddTracks(data, 1, opts.plan);
+  const track: Track = {
+    id: opts.id,
+    ...input,
+    dateAdded: opts.now.toISOString(),
+    source: "manual",
+  };
+  return { ...data, tracks: [...data.tracks, track] };
+}
+
+export function updateTrack(data: WorkspaceData, id: string, input: TrackInput): WorkspaceData {
+  if (!data.tracks.some((t) => t.id === id)) throw new Error("Track not found.");
+  return {
+    ...data,
+    tracks: data.tracks.map((t) => (t.id === id ? { ...t, ...input } : t)),
+  };
+}
+
+export function deleteTracks(data: WorkspaceData, ids: Iterable<string>): WorkspaceData {
+  const remove = new Set(ids);
+  return {
+    ...data,
+    tracks: data.tracks.filter((t) => !remove.has(t.id)),
+    sets: data.sets.map((s) =>
+      s.trackIds.some((id) => remove.has(id))
+        ? { ...s, trackIds: s.trackIds.filter((id) => !remove.has(id)) }
+        : s,
+    ),
+  };
+}
+
+export function removeSampleTracks(data: WorkspaceData): WorkspaceData {
+  return deleteTracks(
+    data,
+    data.tracks.filter((t) => t.source === "sample").map((t) => t.id),
+  );
+}
+
+/** Very light duplicate hint for manual entry: same title + artist. */
+export function findDuplicate(
+  tracks: Track[],
+  input: Pick<TrackInput, "title" | "artist">,
+  ignoreId?: string,
+): Track | undefined {
+  const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
+  return tracks.find(
+    (t) => t.id !== ignoreId && norm(t.title) === norm(input.title) && norm(t.artist) === norm(input.artist),
+  );
+}
