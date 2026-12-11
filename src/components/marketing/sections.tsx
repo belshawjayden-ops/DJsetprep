@@ -22,6 +22,7 @@ import { PLANS, formatPrice } from "@/lib/billing/plans";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { DashboardPreview } from "./dashboard-preview";
+import { WaitlistForm } from "./waitlist-form";
 
 function Eyebrow({ children }: { children: ReactNode }) {
   return (
@@ -81,15 +82,15 @@ export function Hero() {
             {siteConfig.description}
           </p>
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <ButtonLink href="/signup" size="lg" className="w-full sm:w-auto">
-              Start preparing for free
+            <ButtonLink href="/#waitlist" size="lg" className="w-full sm:w-auto">
+              Join the waitlist
               <ArrowRight className="size-4" />
             </ButtonLink>
             <ButtonLink href="/#features" size="lg" variant="outline" className="w-full sm:w-auto">
               See how it works
             </ButtonLink>
           </div>
-          <p className="mt-4 text-xs text-fg-subtle">Free plan available. No card required.</p>
+          <p className="mt-4 text-xs text-fg-subtle">Free plan at launch. No card required.</p>
         </div>
 
         <div className="relative mx-auto mt-16 max-w-5xl animate-fade-up [animation-delay:120ms]">
@@ -462,12 +463,12 @@ export function PricingSection() {
                 </ul>
                 <div className="mt-8">
                   {isPro ? (
-                    <ButtonLink href="/signup" variant="outline" className="w-full">
-                      Start free, upgrade later
+                    <ButtonLink href="/#waitlist" variant="outline" className="w-full">
+                      Join the waitlist
                     </ButtonLink>
                   ) : (
-                    <ButtonLink href="/signup" className="w-full">
-                      Start free
+                    <ButtonLink href="/#waitlist" className="w-full">
+                      Join the waitlist
                     </ButtonLink>
                   )}
                 </div>
@@ -508,7 +509,7 @@ const FAQS: Array<{ q: string; a: string }> = [
   },
   {
     q: "Is my library private?",
-    a: "Yes. Your tracks and sets are tied to your account and are not visible to other users.",
+    a: "Yes. Right now your tracks and sets are saved only in your own browser and never sent to us. When accounts launch, your data will be tied to your account and not visible to other users.",
   },
 ];
 
@@ -537,25 +538,24 @@ export function FaqSection() {
 
 export function FinalCta() {
   return (
-    <section className="relative overflow-hidden border-b border-ink-800">
+    <section id="waitlist" className="relative scroll-mt-14 overflow-hidden border-b border-ink-800">
       <div className="bg-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_10%,transparent_70%)]" />
       <div className="relative mx-auto max-w-3xl px-5 py-24 text-center">
         <h2 className="text-balance text-3xl font-semibold tracking-tight text-fg sm:text-[44px] sm:leading-[1.08]">
           Your next set starts here.
         </h2>
         <p className="mx-auto mt-4 max-w-lg text-[15px] leading-relaxed text-fg-muted">
-          Import your Rekordbox collection, build a running order and walk into the booth knowing
-          where the night is going.
+          Accounts open soon. Join the waitlist for early access, or try the workspace now in local
+          mode: your library stays in your browser.
         </p>
-        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-          <ButtonLink href="/signup" size="lg">
-            Create your free account
-            <ArrowRight className="size-4" />
-          </ButtonLink>
-          <ButtonLink href="/login" size="lg" variant="outline">
-            Log in
-          </ButtonLink>
+        <div className="mt-8">
+          <WaitlistForm />
         </div>
+        <p className="mt-6 text-[13px] text-fg-subtle">
+          <Link href="/dashboard" className="text-fg-muted underline-offset-4 hover:text-fg hover:underline">
+            Open the local workspace
+          </Link>
+        </p>
       </div>
     </section>
   );
@@ -581,7 +581,8 @@ export function MarketingFooter() {
           <Link href="/#features" className="hover:text-fg">Features</Link>
           <Link href="/#pricing" className="hover:text-fg">Pricing</Link>
           <Link href="/#faq" className="hover:text-fg">FAQ</Link>
-          <Link href="/login" className="hover:text-fg">Log in</Link>
+          <Link href="/privacy" className="hover:text-fg">Privacy</Link>
+          <Link href="/terms" className="hover:text-fg">Terms</Link>
         </nav>
       </div>
       <div className="border-t border-ink-800">

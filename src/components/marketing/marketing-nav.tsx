@@ -30,8 +30,8 @@ export function MarketingNav() {
           <ButtonLink href="/login" variant="ghost" size="sm">
             Log in
           </ButtonLink>
-          <ButtonLink href="/signup" size="sm">
-            Start free
+          <ButtonLink href="/#waitlist" size="sm">
+            Join waitlist
           </ButtonLink>
         </div>
         <button
@@ -61,7 +61,7 @@ export function MarketingNav() {
             <ButtonLink href="/login" variant="outline">
               Log in
             </ButtonLink>
-            <ButtonLink href="/signup">Start free</ButtonLink>
+            <ButtonLink href="/#waitlist">Join waitlist</ButtonLink>
           </div>
         </div>
       ) : null}

@@ -12,7 +12,13 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "marketing/video/out/**",
   ]),
+  // Node scripts for recording marketing videos (CommonJS, run with plain node).
+  {
+    files: ["marketing/**/*.js"],
+    rules: { "@typescript-eslint/no-require-imports": "off" },
+  },
 ]);
 
 export default eslintConfig;
