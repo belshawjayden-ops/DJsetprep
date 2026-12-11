@@ -31,6 +31,7 @@ export function summariseLibrary(tracks: Track[]): LibrarySummary {
   let bpmMin = Infinity;
   let bpmMax = -Infinity;
   let energySum = 0;
+  let energyCount = 0;
   let duration = 0;
   let missingKey = 0;
   let sample = 0;
@@ -39,7 +40,10 @@ export function summariseLibrary(tracks: Track[]): LibrarySummary {
   for (const t of tracks) {
     bpmMin = Math.min(bpmMin, t.bpm);
     bpmMax = Math.max(bpmMax, t.bpm);
-    energySum += t.energy;
+    if (!t.energyUnset) {
+      energySum += t.energy;
+      energyCount++;
+    }
     duration += t.durationSec;
     if (!t.camelotKey) missingKey++;
     if (t.source === "sample") sample++;
@@ -52,7 +56,7 @@ export function summariseLibrary(tracks: Track[]): LibrarySummary {
     sampleCount: sample,
     bpmMin,
     bpmMax,
-    averageEnergy: Math.round((energySum / tracks.length) * 10) / 10,
+    averageEnergy: energyCount ? Math.round((energySum / energyCount) * 10) / 10 : null,
     missingKeyCount: missingKey,
     totalDurationSec: duration,
     genres: [...genreMap.entries()]

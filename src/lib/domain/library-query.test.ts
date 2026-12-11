@@ -51,4 +51,13 @@ describe("queryLibrary", () => {
     const rank = (k: string) => Number(k.slice(0, -1)) * 2 + (k.endsWith("B") ? 1 : 0);
     expect(keys.map(rank)).toEqual([...keys.map(rank)].sort((a, b) => a - b));
   });
+
+  it("excludes unrated energy from energy filters and sorts it last", () => {
+    const withUnset: Track[] = [{ ...tracks[0], id: "unrated", energy: 5, energyUnset: true }, ...tracks];
+    expect(queryLibrary(withUnset, DEFAULT_QUERY).some((t) => t.id === "unrated")).toBe(true);
+    expect(queryLibrary(withUnset, q({ energyMin: 5, energyMax: 5 })).some((t) => t.id === "unrated")).toBe(false);
+    for (const dir of ["asc", "desc"] as const) {
+      expect(queryLibrary(withUnset, q({ sortKey: "energy", sortDir: dir })).at(-1)?.id).toBe("unrated");
+    }
+  });
 });

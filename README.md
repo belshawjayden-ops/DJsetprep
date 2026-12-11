@@ -32,7 +32,7 @@ src/lib/billing           plan definitions and entitlements (Stripe-ready, not l
 
 1. Design system, landing, app shell, dashboard ✅
 2. Music library ✅
-3. Rekordbox XML import
+3. Rekordbox XML import ✅
 4. Set builder
 5. Harmonic engine, energy, transitions, CSV export
 6. Supabase auth, migrations, RLS

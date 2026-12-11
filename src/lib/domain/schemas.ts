@@ -34,6 +34,12 @@ export const trackSchema = z.object({
   rating: z.number().int().min(0).max(5),
   dateAdded: z.iso.datetime(),
   source: z.enum(TRACK_SOURCES),
+  /** Rekordbox TrackID, for exact duplicate detection on re-import */
+  rekordboxId: z.string().max(64).optional(),
+  /** File location from Rekordbox (file://...), also used for duplicates */
+  location: z.string().max(2048).optional(),
+  /** True when energy was not provided and 5 is only a placeholder */
+  energyUnset: z.boolean().optional(),
 });
 
 export type Track = z.infer<typeof trackSchema>;

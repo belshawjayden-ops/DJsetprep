@@ -39,7 +39,7 @@ export function updateTrack(data: WorkspaceData, id: string, input: TrackInput):
   if (!data.tracks.some((t) => t.id === id)) throw new Error("Track not found.");
   return {
     ...data,
-    tracks: data.tracks.map((t) => (t.id === id ? { ...t, ...input } : t)),
+    tracks: data.tracks.map((t) => (t.id === id ? { ...t, ...input, energyUnset: false } : t)),
   };
 }
 
@@ -73,4 +73,21 @@ export function findDuplicate(
   return tracks.find(
     (t) => t.id !== ignoreId && norm(t.title) === norm(input.title) && norm(t.artist) === norm(input.artist),
   );
+}
+
+/** Add a batch of imported tracks in one write, respecting plan limits. */
+export function importTracks(
+  data: WorkspaceData,
+  items: Array<TrackInput & { energyUnset?: boolean; rekordboxId?: string; location?: string }>,
+  opts: { now: Date; plan: PlanId; makeId: () => string },
+): WorkspaceData {
+  assertCanAddTracks(data, items.length, opts.plan);
+  const dateAdded = opts.now.toISOString();
+  const added: Track[] = items.map((input) => ({
+    id: opts.makeId(),
+    ...input,
+    dateAdded,
+    source: "rekordbox" as const,
+  }));
+  return { ...data, tracks: [...data.tracks, ...added] };
 }

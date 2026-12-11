@@ -6,6 +6,7 @@ import {
   LibraryLimitError,
   addTrack,
   deleteTracks,
+  importTracks,
   removeSampleTracks,
   updateTrack,
 } from "@/lib/domain/track-mutations";
@@ -55,6 +56,29 @@ export const libraryActions = {
     } catch (err) {
       report(err, "Could not delete tracks.");
       return false;
+    }
+  },
+
+  /** Import a batch in a single write. Optionally replaces the sample library. */
+  async importMany(
+    items: Parameters<typeof importTracks>[1],
+    opts: { replaceSamples: boolean },
+  ): Promise<{ ok: true; count: number } | { ok: false; error: string }> {
+    try {
+      await workspaceStore.update((d) => {
+        const base = opts.replaceSamples ? removeSampleTracks(d) : d;
+        return importTracks(base, items, {
+          now: new Date(),
+          plan: CURRENT_PLAN,
+          makeId: () => crypto.randomUUID(),
+        });
+      });
+      toast(`Imported ${pluralise(items.length, "track")}`);
+      return { ok: true, count: items.length };
+    } catch (err) {
+      const error = err instanceof Error ? err.message : "Import failed. Nothing was saved.";
+      toast(error, "error");
+      return { ok: false, error };
     }
   },
 

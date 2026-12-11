@@ -453,7 +453,7 @@ function LibraryContent({
                         {t.genre ?? <span className="text-fg-subtle">-</span>}
                       </td>
                       <td className="px-3 py-2">
-                        <EnergyMeter value={t.energy} />
+                        <EnergyMeter value={t.energy} unset={t.energyUnset} />
                       </td>
                       <td className="px-3 py-2">
                         <StarRating value={t.rating} />

@@ -78,8 +78,14 @@ export function queryLibrary(tracks: Track[], q: LibraryQuery): Track[] {
   const terms = q.search.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const dir = q.sortDir === "asc" ? 1 : -1;
 
+  const energyFiltered = q.energyMin !== 1 || q.energyMax !== 10;
   const filtered = tracks.filter((t) => {
-    if (t.energy < q.energyMin || t.energy > q.energyMax) return false;
+    if (t.energyUnset) {
+      // Unrated tracks have no real energy, so they never match an energy filter.
+      if (energyFiltered) return false;
+    } else if (t.energy < q.energyMin || t.energy > q.energyMax) {
+      return false;
+    }
     if (q.genre === NO_GENRE ? t.genre !== null : q.genre !== null && t.genre !== q.genre) {
       return false;
     }
@@ -99,6 +105,9 @@ export function queryLibrary(tracks: Track[], q: LibraryQuery): Track[] {
       else if (ra === null) return 1; // unknown keys last regardless of direction
       else if (rb === null) return -1;
       else primary = (ra - rb) * dir;
+    } else if (q.sortKey === "energy" && (a.energyUnset || b.energyUnset)) {
+      if (a.energyUnset && b.energyUnset) primary = 0;
+      else return a.energyUnset ? 1 : -1; // unrated energy always last
     } else {
       primary = compare(a, b, q.sortKey) * dir;
     }

@@ -12,13 +12,32 @@ export function energyColour(level: number): string {
 /** 10-segment LED-style meter, like a channel level on a mixer. */
 export function EnergyMeter({
   value,
+  unset = false,
   showValue = true,
   className,
 }: {
   value: number;
+  /** Energy was never provided: show an explicit "not set" state */
+  unset?: boolean;
   showValue?: boolean;
   className?: string;
 }) {
+  if (unset) {
+    return (
+      <span
+        className={cn("inline-flex items-center gap-2", className)}
+        title="Energy not set. Edit the track to rate it."
+        aria-label="Energy not set"
+      >
+        <span className="flex items-end gap-[2px]">
+          {Array.from({ length: 10 }, (_, i) => (
+            <span key={i} className="h-2.5 w-[3px] rounded-[1px] border border-dashed border-ink-600" />
+          ))}
+        </span>
+        {showValue ? <span className="font-mono text-[10px] text-fg-subtle">n/a</span> : null}
+      </span>
+    );
+  }
   const v = Math.round(Math.min(10, Math.max(1, value)));
   return (
     <span
