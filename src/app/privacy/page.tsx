@@ -69,13 +69,14 @@ export default function PrivacyPage() {
 
       <LegalSection title="Who processes data for us">
         <LegalList>
-          <li>Supabase, which stores the waitlist database. Data region: [region].</li>
+          <li>Supabase, which stores the waitlist database. Data region: Zurich, Switzerland.</li>
           <li>[Hosting provider], which hosts the website and may keep short-lived server logs.</li>
           <li>[Email provider], if and when we send launch emails.</li>
         </LegalList>
         <p>
-          Where a provider handles data outside the UK, we rely on [UK adequacy regulations or the
-          International Data Transfer Agreement / Addendum].
+          Switzerland is covered by UK adequacy regulations, so waitlist data can be stored there.
+          For any other provider outside the UK, we rely on [adequacy regulations or the
+          International Data Transfer Agreement / Addendum: confirm in legal review].
         </p>
       </LegalSection>
 
