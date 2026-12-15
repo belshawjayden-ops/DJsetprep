@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createSeedWorkspace } from "@/lib/data/repository";
 import { workspaceSchema, type WorkspaceData } from "./schemas";
-import { LibraryLimitError, addTrack, deleteTracks, findDuplicate, removeSampleTracks, updateTrack } from "./track-mutations";
+import { LibraryLimitError, addTrack, deleteTracks, findDuplicate, removeSampleTracks, setEnergyForTracks, updateTrack } from "./track-mutations";
 import type { TrackInput } from "./track-input";
 
 const NOW = new Date("2026-12-10T12:00:00Z");
@@ -63,5 +63,25 @@ describe("track mutations", () => {
     const t = base.tracks[0];
     expect(findDuplicate(base.tracks, { title: ` ${t.title.toUpperCase()} `, artist: t.artist })?.id).toBe(t.id);
     expect(findDuplicate(base.tracks, { title: t.title, artist: t.artist }, t.id)).toBeUndefined();
+  });
+});
+
+describe("bulk energy", () => {
+  it("sets energy on the chosen tracks only and marks them rated", () => {
+    const base = createSeedWorkspace(NOW);
+    const data = { ...base, tracks: base.tracks.map((t) => ({ ...t, energyUnset: true })) };
+    const ids = [data.tracks[0].id, data.tracks[2].id];
+    const next = setEnergyForTracks(data, ids, 8);
+    expect(next.tracks[0]).toMatchObject({ energy: 8, energyUnset: false });
+    expect(next.tracks[2]).toMatchObject({ energy: 8, energyUnset: false });
+    expect(next.tracks[1].energyUnset).toBe(true);
+    expect(workspaceSchema.safeParse(next).success).toBe(true);
+  });
+
+  it("rejects energy outside 1 to 10", () => {
+    const base = createSeedWorkspace(NOW);
+    expect(() => setEnergyForTracks(base, [base.tracks[0].id], 0)).toThrow();
+    expect(() => setEnergyForTracks(base, [base.tracks[0].id], 11)).toThrow();
+    expect(() => setEnergyForTracks(base, [base.tracks[0].id], 5.5)).toThrow();
   });
 });

@@ -1,15 +1,13 @@
 "use client";
 
 import { Menu, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { appNav, isActive } from "@/config/app-nav";
 import { SidebarContent } from "./sidebar";
 
 export function Topbar() {
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
-  const current = appNav.find((i) => isActive(pathname, i));
 
   useEffect(() => {
     if (!open) return;
@@ -28,7 +26,11 @@ export function Topbar() {
         >
           <Menu className="size-5" />
         </button>
-        <span className="text-sm font-medium text-fg">{current?.label ?? "DJ SetPrep"}</span>
+        <span className="text-sm font-medium text-fg">
+          <Suspense fallback="DJ SetPrep">
+            <CurrentLabel />
+          </Suspense>
+        </span>
       </header>
 
       {open ? (
@@ -52,4 +54,9 @@ export function Topbar() {
       ) : null}
     </>
   );
+}
+
+function CurrentLabel() {
+  const pathname = usePathname();
+  return appNav.find((i) => isActive(pathname, i))?.label ?? "DJ SetPrep";
 }

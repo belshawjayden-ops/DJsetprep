@@ -19,6 +19,7 @@ import {
 import { useWorkspace } from "@/hooks/use-workspace";
 import { useNow } from "@/hooks/use-now";
 import { libraryActions } from "@/hooks/use-library-actions";
+import { setActions } from "@/hooks/use-set-actions";
 import { workspaceStore } from "@/lib/data/workspace-store";
 import {
   DEFAULT_QUERY,
@@ -149,6 +150,8 @@ function LibraryContent({
   const results = useMemo(() => queryLibrary(data.tracks, deferredQuery), [data.tracks, deferredQuery]);
   const visible = results.slice(0, limit);
   const sampleCount = data.tracks.filter((t) => t.source === "sample").length;
+  const unratedCount = data.tracks.filter((t) => t.energyUnset).length;
+
   const maxTracks = PLANS.free.entitlements.maxLibraryTracks;
 
   // Drop selections for tracks that no longer exist (after delete etc.)
@@ -158,6 +161,7 @@ function LibraryContent({
   }, [selected, data.tracks]);
 
   const visibleSelectedCount = visible.filter((t) => liveSelected.has(t.id)).length;
+  const resultsSelectedCount = results.filter((t) => liveSelected.has(t.id)).length;
   const allVisibleSelected = visible.length > 0 && visibleSelectedCount === visible.length;
 
   const update = (patch: Partial<LibraryQuery>) => {
@@ -336,8 +340,34 @@ function LibraryContent({
         >
           {liveSelected.size > 0 ? (
             <>
-              <span className="font-medium text-fg">{pluralise(liveSelected.size, "track")} selected</span>
-              <div className="flex gap-2">
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="font-medium text-fg">{pluralise(liveSelected.size, "track")} selected</span>
+                {allVisibleSelected && results.length > resultsSelectedCount ? (
+                  <button
+                    className="text-accent hover:text-accent-hover"
+                    onClick={() => setSelected((sel) => new Set([...sel, ...results.map((t) => t.id)]))}
+                  >
+                    Select all {results.length.toLocaleString("en-GB")} results
+                  </button>
+                ) : null}
+              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <Select
+                  aria-label="Set energy for selected tracks"
+                  value=""
+                  onChange={async (e) => {
+                    const v = Number(e.target.value);
+                    if (v) await setActions.setEnergy([...liveSelected], v);
+                  }}
+                  className="h-8 w-auto! text-[12px]"
+                >
+                  <option value="">Set energy…</option>
+                  {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+                    <option key={n} value={n}>
+                      Energy {n}
+                    </option>
+                  ))}
+                </Select>
                 <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
                   Clear selection
                 </Button>
@@ -356,12 +386,23 @@ function LibraryContent({
               <span className="text-fg-subtle">
                 <span className="tnum font-mono text-fg-muted">{results.length.toLocaleString("en-GB")}</span>{" "}
                 of {pluralise(data.tracks.length, "track")}
+                {query.unratedOnly ? (
+                  <span className="text-experimental"> · without energy. Select them, then use Set energy.</span>
+                ) : null}
                 {maxTracks !== null ? (
                   <span className="hidden sm:inline">
                     {" "}· Free plan limit {maxTracks.toLocaleString("en-GB")}
                   </span>
                 ) : null}
               </span>
+              {unratedCount > 0 && !query.unratedOnly ? (
+                <button
+                  className="ml-auto mr-3 text-experimental hover:underline"
+                  onClick={() => update({ ...DEFAULT_QUERY, unratedOnly: true, sortKey: query.sortKey, sortDir: query.sortDir })}
+                >
+                  {pluralise(unratedCount, "track")} without energy · Show them
+                </button>
+              ) : null}
               {isFiltered(query) ? (
                 <button
                   className="inline-flex items-center gap-1 text-fg-muted hover:text-fg"

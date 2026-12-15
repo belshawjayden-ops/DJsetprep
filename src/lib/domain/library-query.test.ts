@@ -61,3 +61,14 @@ describe("queryLibrary", () => {
     }
   });
 });
+
+describe("unrated energy filter", () => {
+  it("shows only tracks whose energy was never set", () => {
+    const tracks = buildSampleTracks(NOW);
+    const mixed = tracks.map((t, i) => (i < 3 ? { ...t, energyUnset: true } : t));
+    const r = queryLibrary(mixed, q({ unratedOnly: true }));
+    expect(r).toHaveLength(3);
+    expect(r.every((t) => t.energyUnset)).toBe(true);
+    expect(isFiltered(q({ unratedOnly: true }))).toBe(true);
+  });
+});

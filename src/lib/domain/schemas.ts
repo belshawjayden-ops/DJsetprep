@@ -52,6 +52,9 @@ export const djSetSchema = z.object({
   endBpm: z.number().min(40).max(250),
   trackIds: z.array(z.string()),
   version: z.number().int().min(1),
+  /** Id of the first set in this family of versions. Absent on originals. */
+  versionOf: z.string().min(1).optional(),
+  notes: z.string().max(2000).optional(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });

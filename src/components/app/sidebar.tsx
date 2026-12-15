@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 import { HardDrive, Plus } from "lucide-react";
 import { Logo } from "@/components/ui/logo";
 import { ButtonLink } from "@/components/ui/button";
@@ -9,8 +10,24 @@ import { appNav, isActive } from "@/config/app-nav";
 import { cn } from "@/lib/utils";
 import { PlanUsage } from "./plan-usage";
 
+/**
+ * The current path is request data on pages with ids in the URL, so the
+ * active state streams in behind Suspense; the fallback is the same nav
+ * without a highlighted item.
+ */
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
-  const pathname = usePathname();
+  return (
+    <Suspense fallback={<NavLinks pathname="" onNavigate={onNavigate} />}>
+      <ActiveNav onNavigate={onNavigate} />
+    </Suspense>
+  );
+}
+
+function ActiveNav({ onNavigate }: { onNavigate?: () => void }) {
+  return <NavLinks pathname={usePathname()} onNavigate={onNavigate} />;
+}
+
+function NavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
   return (
     <nav className="flex flex-col gap-0.5" aria-label="App">
       {appNav.map((item) => {

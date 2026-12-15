@@ -23,6 +23,8 @@ export interface LibraryQuery {
   genre: string | null; // null = all genres
   energyMin: number;
   energyMax: number;
+  /** Only tracks whose energy was never set (for bulk rating after import). */
+  unratedOnly: boolean;
   sortKey: SortKey;
   sortDir: SortDir;
 }
@@ -32,6 +34,7 @@ export const DEFAULT_QUERY: LibraryQuery = {
   genre: null,
   energyMin: 1,
   energyMax: 10,
+  unratedOnly: false,
   sortKey: "dateAdded",
   sortDir: "desc",
 };
@@ -41,7 +44,11 @@ export const NO_GENRE = "__none__";
 
 export function isFiltered(q: LibraryQuery): boolean {
   return (
-    q.search.trim() !== "" || q.genre !== null || q.energyMin !== 1 || q.energyMax !== 10
+    q.search.trim() !== "" ||
+    q.genre !== null ||
+    q.energyMin !== 1 ||
+    q.energyMax !== 10 ||
+    q.unratedOnly
   );
 }
 
@@ -80,6 +87,7 @@ export function queryLibrary(tracks: Track[], q: LibraryQuery): Track[] {
 
   const energyFiltered = q.energyMin !== 1 || q.energyMax !== 10;
   const filtered = tracks.filter((t) => {
+    if (q.unratedOnly && !t.energyUnset) return false;
     if (t.energyUnset) {
       // Unrated tracks have no real energy, so they never match an energy filter.
       if (energyFiltered) return false;

@@ -91,3 +91,13 @@ export function importTracks(
   }));
   return { ...data, tracks: [...data.tracks, ...added] };
 }
+
+/** Set the same energy on many tracks at once. Marks them as rated. */
+export function setEnergyForTracks(data: WorkspaceData, ids: Iterable<string>, energy: number): WorkspaceData {
+  if (!Number.isInteger(energy) || energy < 1 || energy > 10) throw new Error("Energy must be a whole number from 1 to 10.");
+  const target = new Set(ids);
+  return {
+    ...data,
+    tracks: data.tracks.map((t) => (target.has(t.id) ? { ...t, energy, energyUnset: false } : t)),
+  };
+}
