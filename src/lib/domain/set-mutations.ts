@@ -132,6 +132,15 @@ export function moveInSet(data: WorkspaceData, setId: string, from: number, to: 
   return replaceSet(data, { ...set, trackIds: order, updatedAt: now.toISOString() });
 }
 
+/** Replace the running order (auto-build). Ids must be unique tracks in the library. */
+export function setTrackOrder(data: WorkspaceData, setId: string, trackIds: string[], now: Date): WorkspaceData {
+  const set = findSet(data, setId);
+  const inLibrary = new Set(data.tracks.map((t) => t.id));
+  if (new Set(trackIds).size !== trackIds.length) throw new Error("A track appears twice in the order.");
+  if (trackIds.some((id) => !inLibrary.has(id))) throw new Error("Some tracks are no longer in your library.");
+  return replaceSet(data, { ...set, trackIds: [...trackIds], updatedAt: now.toISOString() });
+}
+
 export function clearSet(data: WorkspaceData, setId: string, now: Date): WorkspaceData {
   const set = findSet(data, setId);
   return replaceSet(data, { ...set, trackIds: [], updatedAt: now.toISOString() });

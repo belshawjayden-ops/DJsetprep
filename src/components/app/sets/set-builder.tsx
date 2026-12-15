@@ -13,6 +13,7 @@ import {
   CopyPlus,
   Disc3,
   Download,
+  Wand2,
   GripVertical,
   Info,
   ListMusic,
@@ -46,6 +47,7 @@ import { EnergyMeter } from "@/components/music/energy-meter";
 import { SetForm, setToFormValues } from "./set-form";
 import { TransitionStrip } from "./transition-strip";
 import { SetAnalysisPanel } from "./set-analysis-panel";
+import { AutoBuildDialog } from "./auto-build-dialog";
 
 const POS_TYPE = "application/x-djsetprep-position";
 const TRACK_TYPE = "application/x-djsetprep-track";
@@ -105,6 +107,7 @@ function Builder({ set, data }: { set: DjSet; data: WorkspaceData }) {
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [autoOpen, setAutoOpen] = useState(false);
   const byId = useMemo(() => new Map(data.tracks.map((t) => [t.id, t])), [data.tracks]);
   const analysis = useMemo(() => analyseSet(set, byId), [set, byId]);
   const plan = analysis.plan;
@@ -184,7 +187,13 @@ function Builder({ set, data }: { set: DjSet; data: WorkspaceData }) {
       <PlanSummary set={set} plan={plan} />
 
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_400px]">
-        <RunningOrder set={set} plan={plan} transitions={analysis.transitions} onClear={() => setConfirmClear(true)} />
+        <RunningOrder
+          set={set}
+          plan={plan}
+          transitions={analysis.transitions}
+          onClear={() => setConfirmClear(true)}
+          onAutoBuild={() => setAutoOpen(true)}
+        />
         <TrackPicker
           set={set}
           tracks={data.tracks}
@@ -194,6 +203,14 @@ function Builder({ set, data }: { set: DjSet; data: WorkspaceData }) {
       </div>
 
       <SetAnalysisPanel set={set} analysis={analysis} />
+
+      <AutoBuildDialog
+        open={autoOpen}
+        onClose={() => setAutoOpen(false)}
+        set={set}
+        current={plan.slots.map((s) => s.track)}
+        library={data.tracks}
+      />
 
       <Dialog open={editing} onClose={() => setEditing(false)} title="Edit set details">
         {editing ? (
@@ -336,11 +353,13 @@ function RunningOrder({
   plan,
   transitions,
   onClear,
+  onAutoBuild,
 }: {
   set: DjSet;
   plan: SetPlan;
   transitions: AnalysedTransition[];
   onClear: () => void;
+  onAutoBuild: () => void;
 }) {
   /** Insertion point while dragging: 0..n, where n means "at the end". */
   const [dropAt, setDropAt] = useState<number | null>(null);
@@ -377,9 +396,14 @@ function RunningOrder({
         }
         action={
           n ? (
-            <Button size="sm" variant="ghost" onClick={onClear}>
-              Clear
-            </Button>
+            <div className="flex gap-1">
+              <Button size="sm" variant="secondary" onClick={onAutoBuild}>
+                <Wand2 className="size-3.5" /> Auto-build
+              </Button>
+              <Button size="sm" variant="ghost" onClick={onClear}>
+                Clear
+              </Button>
+            </div>
           ) : null
         }
       />
@@ -402,8 +426,14 @@ function RunningOrder({
             title="Start your running order"
             description={
               <>
-                Add tracks from your library with the <Plus className="inline size-3" /> button, or drag them here.
+                Let Auto-build pick tracks that mix well for your tempo plan, or add them yourself with the{" "}
+                <Plus className="inline size-3" /> button or by dragging them here.
               </>
+            }
+            action={
+              <Button onClick={onAutoBuild}>
+                <Wand2 className="size-4" /> Build it for me
+              </Button>
             }
           />
         </div>

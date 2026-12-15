@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useDeferredValue, useMemo, useState } from "react";
 import {
   AlertTriangle,
@@ -402,6 +404,11 @@ function LibraryContent({
                 >
                   {pluralise(unratedCount, "track")} without energy · Show them
                 </button>
+              ) : null}
+              {unratedCount > 0 ? (
+                <Link href="/library/rate" className="mr-3 font-medium text-accent hover:text-accent-hover">
+                  Quick rate
+                </Link>
               ) : null}
               {isFiltered(query) ? (
                 <button

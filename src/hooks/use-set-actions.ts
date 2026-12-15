@@ -7,6 +7,7 @@ import {
   addTracksToSet,
   clearSet,
   createSet,
+  setTrackOrder,
   markSetExported,
   markSetReviewed,
   setTransitionOverride,
@@ -123,10 +124,20 @@ export const setActions = {
     }
   },
 
-  async setEnergy(trackIds: string[], energy: number): Promise<boolean> {
+  async setOrder(setId: string, trackIds: string[], message = "Running order updated"): Promise<boolean> {
+    try {
+      await workspaceStore.update((d) => setTrackOrder(d, setId, trackIds, new Date()));
+      toast(message);
+      return true;
+    } catch (err) {
+      return fail(err, "Could not update the running order.");
+    }
+  },
+
+  async setEnergy(trackIds: string[], energy: number, opts: { quiet?: boolean } = {}): Promise<boolean> {
     try {
       await workspaceStore.update((d) => setEnergyForTracks(d, trackIds, energy));
-      toast(`Energy ${energy} set on ${pluralise(trackIds.length, "track")}`);
+      if (!opts.quiet) toast(`Energy ${energy} set on ${pluralise(trackIds.length, "track")}`);
       return true;
     } catch (err) {
       return fail(err, "Could not update energy.");
