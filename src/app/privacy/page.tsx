@@ -88,6 +88,12 @@ export default function PrivacyPage() {
           you choose to import are saved: in your account if you are logged in, otherwise only on your
           device.
         </p>
+        <p>
+          If you use &ldquo;Measure from audio&rdquo;, the music files you pick are read and analysed inside
+          your browser and are never uploaded. Only the resulting 1 to 10 energy rating is saved to your
+          library. A few numbers per track (such as loudness) are kept in your browser&apos;s storage so
+          later measurements can be compared; they are not sent to us.
+        </p>
       </LegalSection>
 
       <LegalSection title="Who processes data for us">

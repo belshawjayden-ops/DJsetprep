@@ -168,8 +168,12 @@ function Body({ set, current, library, onClose }: { set: DjSet; current: Track[]
           <span>
             {pluralise(unrated, "track")} {unrated === 1 ? "has" : "have"} no energy rating, so the energy shape can only
             use the rest.{" "}
+            <Link href="/library/analyse" className="text-accent hover:text-accent-hover">
+              Measure them from your audio
+            </Link>{" "}
+            or{" "}
             <Link href="/library/rate" className="text-accent hover:text-accent-hover">
-              Quick rate them
+              rate them yourself
             </Link>{" "}
             for better results.
           </span>

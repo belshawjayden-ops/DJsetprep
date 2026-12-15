@@ -209,7 +209,11 @@ function Rater({ tracks }: { tracks: Track[] }) {
           </Panel>
         ) : null}
         <p className="px-1 text-[11px] text-fg-subtle">
-          Each rating saves as you go.{" "}
+          Each rating saves as you go. Lots to do?{" "}
+          <Link href="/library/analyse" className="text-accent hover:text-accent-hover">
+            Measure them from your audio
+          </Link>
+          .{" "}
           <Link href="/library" className="text-accent hover:text-accent-hover">
             Back to library
           </Link>

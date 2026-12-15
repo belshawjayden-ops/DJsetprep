@@ -17,7 +17,7 @@ import {
   removeFromSet,
   updateSetDetails,
 } from "@/lib/domain/set-mutations";
-import { setEnergyForTracks } from "@/lib/domain/track-mutations";
+import { setEnergyForTracks, setEnergyMap } from "@/lib/domain/track-mutations";
 import { toast } from "@/components/ui/toast";
 import { pluralise } from "@/lib/format";
 import type { TransitionOverride } from "@/lib/domain/schemas";
@@ -141,6 +141,16 @@ export const setActions = {
       return true;
     } catch (err) {
       return fail(err, "Could not update energy.");
+    }
+  },
+
+  async setEnergies(energies: Map<string, number>): Promise<boolean> {
+    try {
+      await workspaceStore.update((d) => setEnergyMap(d, energies));
+      toast(`Energy saved on ${pluralise(energies.size, "track")}`);
+      return true;
+    } catch (err) {
+      return fail(err, "Could not save the energy ratings.");
     }
   },
 

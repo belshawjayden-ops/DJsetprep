@@ -410,6 +410,11 @@ function LibraryContent({
                   Quick rate
                 </Link>
               ) : null}
+              {unratedCount > 0 ? (
+                <Link href="/library/analyse" className="mr-3 font-medium text-accent hover:text-accent-hover">
+                  Measure from audio
+                </Link>
+              ) : null}
               {isFiltered(query) ? (
                 <button
                   className="inline-flex items-center gap-1 text-fg-muted hover:text-fg"

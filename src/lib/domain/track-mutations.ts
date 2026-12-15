@@ -101,3 +101,17 @@ export function setEnergyForTracks(data: WorkspaceData, ids: Iterable<string>, e
     tracks: data.tracks.map((t) => (target.has(t.id) ? { ...t, energy, energyUnset: false } : t)),
   };
 }
+
+/** Set a different energy on each track (for example from audio analysis). Marks them as rated. */
+export function setEnergyMap(data: WorkspaceData, energies: Map<string, number>): WorkspaceData {
+  for (const e of energies.values()) {
+    if (!Number.isInteger(e) || e < 1 || e > 10) throw new Error("Energy must be a whole number from 1 to 10.");
+  }
+  return {
+    ...data,
+    tracks: data.tracks.map((t) => {
+      const e = energies.get(t.id);
+      return e === undefined ? t : { ...t, energy: e, energyUnset: false };
+    }),
+  };
+}
