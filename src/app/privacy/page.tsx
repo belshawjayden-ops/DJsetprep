@@ -11,8 +11,8 @@ export default function PrivacyPage() {
     <LegalPage title="Privacy policy" updated="11 December 2026">
       <LegalSection title="Who we are">
         <p>
-          DJ SetPrep is run by [legal name of person or company], [address]. We are the controller of
-          the personal data described here. Contact us at [privacy contact email].
+          DJ SetPrep is run by Jayden Belshaw, based in the UK, who is the controller of the personal
+          data described here. Contact: belshawjayden@gmail.com.
         </p>
       </LegalSection>
 
@@ -36,11 +36,11 @@ export default function PrivacyPage() {
         </LegalList>
         <p>
           We use this only to email you about the launch and early access. Our lawful basis is your
-          consent. You can withdraw it at any time by emailing [privacy contact email] or using the
+          consent. You can withdraw it at any time by emailing belshawjayden@gmail.com or using the
           unsubscribe link in any email, and we will delete your details.
         </p>
         <p>
-          We keep waitlist details until you unsubscribe, or for [12] months after public launch,
+          We keep waitlist details until you unsubscribe, or for 12 months after public launch,
           whichever comes first.
         </p>
       </LegalSection>
@@ -70,13 +70,14 @@ export default function PrivacyPage() {
       <LegalSection title="Who processes data for us">
         <LegalList>
           <li>Supabase, which stores the waitlist database. Data region: Zurich, Switzerland.</li>
-          <li>[Hosting provider], which hosts the website and may keep short-lived server logs.</li>
-          <li>[Email provider], if and when we send launch emails.</li>
+          <li>Vercel, which hosts the website and may keep short-lived server logs.</li>
+          <li>An email service for launch emails. None is chosen yet; we will name it here before we send any.</li>
         </LegalList>
         <p>
           Switzerland is covered by UK adequacy regulations, so waitlist data can be stored there.
-          For any other provider outside the UK, we rely on [adequacy regulations or the
-          International Data Transfer Agreement / Addendum: confirm in legal review].
+          Vercel is a US company and may process server logs in the US. For transfers like this we rely
+          on [the UK Extension to the EU-US Data Privacy Framework or the provider&apos;s International Data
+          Transfer Addendum: confirm in legal review].
         </p>
       </LegalSection>
 
@@ -90,7 +91,7 @@ export default function PrivacyPage() {
       <LegalSection title="Your rights">
         <p>
           Under UK data protection law you can ask for a copy of your data, ask us to correct or delete
-          it, object to how we use it, or withdraw consent. Email [privacy contact email]. We will reply
+          it, object to how we use it, or withdraw consent. Email belshawjayden@gmail.com. We will reply
           within one month.
         </p>
         <p>

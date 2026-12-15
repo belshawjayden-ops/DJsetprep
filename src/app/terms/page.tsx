@@ -12,8 +12,8 @@ export default function TermsPage() {
     <LegalPage title="Terms of use" updated="11 December 2026">
       <LegalSection title="About these terms">
         <p>
-          These terms apply when you use DJ SetPrep, run by [legal name of person or company]. By using
-          the site you agree to them. Contact: [contact email].
+          These terms apply when you use DJ SetPrep, run by Jayden Belshaw. By using the site you agree
+          to them. Contact: belshawjayden@gmail.com.
         </p>
       </LegalSection>
 
