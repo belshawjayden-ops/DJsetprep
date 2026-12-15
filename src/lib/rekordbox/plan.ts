@@ -59,10 +59,15 @@ function splitArtist(name: string, artist: string): { title: string; artist: str
   return { title: name, artist: "Unknown artist", warning: "No artist in Rekordbox" };
 }
 
-/** Mixed In Key and similar tools write "Energy 7" into comments. */
+/**
+ * Mixed In Key and similar tools write energy into comments, either as
+ * "Energy 7" or in the short "8A - 7" form (Camelot key, then energy).
+ */
 export function energyFromComments(comments: string): number | null {
-  const m = /\benergy\s*[:\-]?\s*(10|[1-9])\b/i.exec(comments);
-  return m ? Number(m[1]) : null;
+  const named = /\benergy\s*[:\-]?\s*(10|[1-9])\b/i.exec(comments);
+  if (named) return Number(named[1]);
+  const short = /^\s*(?:1[0-2]|[1-9])[AB]\s*-\s*(10|[1-9])(?![\d.])/i.exec(comments);
+  return short ? Number(short[1]) : null;
 }
 
 function mapTrack(raw: RekordboxTrack): Pick<ImportCandidate, "track" | "warnings"> {

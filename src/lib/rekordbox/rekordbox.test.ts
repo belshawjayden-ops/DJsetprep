@@ -125,7 +125,7 @@ describe("buildImportPlan", () => {
 });
 
 describe("energyFromComments", () => {
-  it.each([["8A - Energy 7", 7], ["Energy: 10", 10], ["energy-3", 3], ["High energy banger", null], ["Energy 11", null], ["", null]])("%s", (c, e) => {
+  it.each([["8A - Energy 7", 7], ["Energy: 10", 10], ["energy-3", 3], ["High energy banger", null], ["Energy 11", null], ["", null], ["8A - 7", 7], ["12B - 10 ", 10], ["8A - 128", null], ["8A - 7.5", null], ["Track 8A - 7", null]])("%s", (c, e) => {
     expect(energyFromComments(c)).toBe(e);
   });
 });
