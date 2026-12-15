@@ -28,6 +28,14 @@ describe("track mutations", () => {
     expect(() => addTrack(full, input, { id: "x", now: NOW, plan: "pro" })).not.toThrow();
   });
 
+  it("allows the free plan up to exactly 500 tracks", () => {
+    const base = createSeedWorkspace(NOW);
+    const make = (n: number) => ({ ...base, tracks: Array.from({ length: n }, (_, i) => ({ ...base.tracks[0], id: `t${i}` })) });
+    expect(make(499).tracks).toHaveLength(499);
+    expect(addTrack(make(499), input, { id: "x", now: NOW, plan: "free" }).tracks).toHaveLength(500);
+    expect(() => addTrack(make(500), input, { id: "x", now: NOW, plan: "free" })).toThrow(LibraryLimitError);
+  });
+
   it("updates a track but keeps id, date and source", () => {
     const base = createSeedWorkspace(NOW);
     const t = base.tracks[0];

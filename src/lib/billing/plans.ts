@@ -39,7 +39,7 @@ export const PLANS: Record<PlanId, Plan> = {
     blurb: "Everything you need to prepare your first sets.",
     features: [
       "Up to 3 saved sets",
-      "Track library up to 1,000 tracks",
+      "Track library up to 500 tracks",
       "Rekordbox XML import",
       "Set builder with drag-and-drop ordering",
       "Basic Camelot compatibility labels",
@@ -47,7 +47,7 @@ export const PLANS: Record<PlanId, Plan> = {
     ],
     entitlements: {
       maxSavedSets: 3,
-      maxLibraryTracks: 1000,
+      maxLibraryTracks: 500,
       energyProgression: false,
       advancedTransitionReports: false,
       advancedSetAnalysis: false,

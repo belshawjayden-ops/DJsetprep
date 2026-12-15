@@ -14,6 +14,8 @@ node marketing/video/record.js 02         # scenes starting with 02
 
 Needs Playwright with Chromium and ffmpeg on the machine. Output goes to `marketing/video/out/final/` (git-ignored).
 
+Every video gets an original background loop (`music.js`: 124 BPM house in A minor, synthesised from code, so no licensing issues), mixed to about -16 LUFS with fades. `VIDEO_MUSIC=off` gives silent videos; `VIDEO_MUSIC=/path/track.wav` uses your own track, only if you hold the rights to it.
+
 Each scene is a file in `marketing/video/scenes/` exporting `{ name, run(page, start) }`. Call `start()` when the first frame should be captured. Helpers in `lib.js`: `caption`, `tap`, `typeSlow`, `scrollToEl`, `smoothScrollTo`, `end` (end card).
 
 ## Rules for every video and post
@@ -22,7 +24,7 @@ Each scene is a file in `marketing/video/scenes/` exporting `{ name, run(page, s
 2. Only use the fictional sample library or invented track names. Never record a real person's library or file paths.
 3. Never claim audio analysis, direct Rekordbox sync or anything the app does not do.
 4. Say Rekordbox is a trademark of AlphaTheta; we are not affiliated.
-5. Check the platform's music rules before adding audio (business accounts are limited to commercial-use libraries).
+5. Videos ship with our own music. To swap in a platform sound instead, use the in-app library (business accounts are limited to commercially licensed sounds). Never add commercial tracks to the file itself.
 6. A person reviews and posts. No automatic posting.
 
 ## Current scenes

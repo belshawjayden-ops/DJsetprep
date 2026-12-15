@@ -5,6 +5,7 @@
  */
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
+const { makeMusic } = require('./music');
 const fs = require('fs');
 const path = require('path');
 const BASE = process.env.VIDEO_BASE_URL || 'http://localhost:3100';
@@ -125,19 +126,37 @@ async function record(name, fn) {
   const list = path.join(RAW, name + '.txt');
   fs.writeFileSync(list, lines.join('\n'));
   const seconds = endTs - frames[0].ts;
-  const mp4 = encode(list, name);
+  const mp4 = encode(list, name, seconds);
   console.log(`${name}: ${frames.length} frames, ${seconds.toFixed(1)}s -> ${mp4}`);
   return { name, seconds, mp4 };
 }
 
 
-function encode(list, name) {
+/**
+ * Encode frames to MP4 with the original background loop (music.js).
+ * Set VIDEO_MUSIC=off for silent videos, or VIDEO_MUSIC=/path/to.wav to use
+ * your own track (only one you have the rights to).
+ */
+function encode(list, name, seconds) {
   const dir = path.join(OUT_DIR, 'final');
   fs.mkdirSync(dir, { recursive: true });
   const out = path.join(dir, name + '.mp4');
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list,
-    '-vf', 'fps=30,scale=1080:1920:flags=lanczos,format=yuv420p',
-    '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-movflags', '+faststart', out]);
+  const video = ['-vf', 'fps=30,scale=1080:1920:flags=lanczos,format=yuv420p',
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-movflags', '+faststart'];
+  const setting = process.env.VIDEO_MUSIC || 'on';
+  if (setting === 'off') {
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list, ...video, out]);
+    return out;
+  }
+  const music = setting === 'on' ? makeMusic(path.join(OUT_DIR, 'music.wav')) : setting;
+  const fadeAt = Math.max(0, seconds - 1).toFixed(2);
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error',
+    '-f', 'concat', '-safe', '0', '-i', list,
+    '-stream_loop', '-1', '-i', music,
+    '-map', '0:v', '-map', '1:a', ...video,
+    // Background level (about -16 LUFS), fade in and out with the video.
+    '-af', `loudnorm=I=-16:TP=-1.5:LRA=11,afade=t=in:d=0.3,afade=t=out:st=${fadeAt}:d=1`,
+    '-c:a', 'aac', '-b:a', '192k', '-ar', '44100', '-shortest', out]);
   return out;
 }
 
