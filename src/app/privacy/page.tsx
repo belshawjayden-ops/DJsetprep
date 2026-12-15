@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy policy" updated="11 December 2026">
+    <LegalPage title="Privacy policy" updated="15 December 2026">
       <LegalSection title="Who we are">
         <p>
           DJ SetPrep is run by Jayden Belshaw, based in the UK, who is the controller of the personal
@@ -20,8 +20,12 @@ export default function PrivacyPage() {
         <LegalList>
           <li>If you join the waitlist, we store your email address so we can tell you about launch.</li>
           <li>
-            Your music library and sets stay in your own browser. Rekordbox XML files are read in your
-            browser and are not uploaded to us.
+            If you create an account, we store your email, your track details (title, artist, BPM, key,
+            energy and similar) and your sets, so you can use them on any device.
+          </li>
+          <li>
+            Without an account, your library and sets stay in your own browser. Rekordbox XML files are
+            always read in your browser. The file itself and your audio are never uploaded.
           </li>
           <li>We do not sell your data, run advertising trackers or use analytics today.</li>
         </LegalList>
@@ -45,36 +49,58 @@ export default function PrivacyPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="Local workspace">
+      <LegalSection title="Using the app without an account">
         <p>
-          The workspace currently runs in local mode. Your tracks, sets and settings are saved in your
-          browser&apos;s storage on your device. They are not sent to us and we cannot see them.
-          Clearing your browser&apos;s site data deletes them. This storage is needed for the feature you
-          asked to use, so we do not ask for separate consent.
-        </p>
-        <p>
-          When you import a Rekordbox XML file, it is read inside your browser. Only the track details
-          you choose to import are saved, and only on your device. The file may contain file paths from
-          your computer: these stay on your device too.
+          Your tracks, sets and settings are saved in your browser&apos;s storage on your device. They are
+          not sent to us and we cannot see them. Clearing your browser&apos;s site data deletes them. This
+          storage is needed for the feature you asked to use, so we do not ask for separate consent.
         </p>
       </LegalSection>
 
-      <LegalSection title="Accounts (coming later)">
+      <LegalSection title="Accounts">
+        <p>When you create an account we store:</p>
+        <LegalList>
+          <li>your email address and a securely hashed password (we never see the password itself)</li>
+          <li>
+            the track details you import or enter: title, artist, BPM, key, energy, rating, genre,
+            length and Rekordbox track ID
+          </li>
+          <li>
+            a short fingerprint of each file&apos;s location, used only to spot tracks you have already
+            imported. We do not store the file path itself, which can include folder names from your
+            computer.
+          </li>
+          <li>your sets, running orders, notes and transition ratings</li>
+          <li>basic sign-in records kept by our auth provider, such as when you last logged in and the IP address used</li>
+        </LegalList>
         <p>
-          When accounts launch, your library and sets will be stored on our servers so you can use them
-          on more than one device. We will update this policy before that happens and explain what
-          changes.
+          We use this to provide the service you signed up for, which is our lawful basis (performance of
+          a contract). We send account emails only: confirming your address and resetting your password.
+        </p>
+        <p>
+          We keep your data while you have an account. You can download it or delete your account at
+          any time from the Account page. Deleting your account removes your login, library and sets from
+          our live database straight away. [Backup copies held by Supabase are removed within their backup
+          retention period: confirm the period for our Supabase plan in legal review.]
+        </p>
+        <p>
+          When you import a Rekordbox XML file, it is read inside your browser. Only the track details
+          you choose to import are saved: in your account if you are logged in, otherwise only on your
+          device.
         </p>
       </LegalSection>
 
       <LegalSection title="Who processes data for us">
         <LegalList>
-          <li>Supabase, which stores the waitlist database. Data region: Zurich, Switzerland.</li>
+          <li>
+            Supabase, which stores account, library, set and waitlist data and handles sign-in and account
+            emails. Data region: Zurich, Switzerland.
+          </li>
           <li>Vercel, which hosts the website and may keep short-lived server logs.</li>
           <li>An email service for launch emails. None is chosen yet; we will name it here before we send any.</li>
         </LegalList>
         <p>
-          Switzerland is covered by UK adequacy regulations, so waitlist data can be stored there.
+          Switzerland is covered by UK adequacy regulations, so account and waitlist data can be stored there.
           Vercel is a US company and may process server logs in the US. For transfers like this we rely
           on [the UK Extension to the EU-US Data Privacy Framework or the provider&apos;s International Data
           Transfer Addendum: confirm in legal review].
@@ -83,8 +109,10 @@ export default function PrivacyPage() {
 
       <LegalSection title="Cookies">
         <p>
-          We do not set advertising or analytics cookies. The workspace uses browser storage as
-          described above. If we add cookies later, for example for sign-in, we will list them here.
+          We do not set advertising or analytics cookies. If you log in, we set cookies whose names start
+          with &quot;sb-&quot; to keep you signed in. They are strictly necessary for the account you asked
+          for, so we do not ask for consent, and they are removed when you log out. Without an account, the
+          workspace uses browser storage as described above.
         </p>
       </LegalSection>
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { usePlan } from "@/hooks/use-session";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useWorkspace } from "@/hooks/use-workspace";
@@ -14,13 +15,14 @@ import { SetForm } from "./set-form";
 export function NewSetView() {
   const router = useRouter();
   const ws = useWorkspace();
+  const plan = usePlan();
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
       <PageHeader title="New set" description="Set the target length and the tempo you want to start and finish at." />
       {ws.status !== "ready" ? (
         <Skeleton className="h-96" />
-      ) : !canCreateSet("free", ws.data.sets.length) ? (
+      ) : !canCreateSet(plan, ws.data.sets.length) ? (
         <Panel className="p-6">
           <p className="text-[15px] font-semibold text-fg">You have reached the Free plan limit</p>
           <p className="mt-1 text-[13px] text-fg-muted">

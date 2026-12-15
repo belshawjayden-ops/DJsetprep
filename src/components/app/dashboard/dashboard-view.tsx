@@ -1,5 +1,7 @@
 "use client";
 
+import { usePlan } from "@/hooks/use-session";
+import { BrowserDataImport } from "@/components/app/browser-data-import";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useNow } from "@/hooks/use-now";
@@ -96,7 +98,7 @@ export function DashboardView() {
     return (
       <div className="space-y-6">
         {header}
-        <WorkspaceError message={ws.error} />
+        <WorkspaceError message={ws.error} mode={ws.mode} />
       </div>
     );
   }
@@ -116,10 +118,11 @@ function DashboardContent({ data, now }: { data: WorkspaceData; now: Date | null
   const sets = useMemo(() => recentSets(data.sets, 4), [data.sets]);
   const steps = useMemo(() => prepChecklist(data), [data]);
   const tracksById = useMemo(() => new Map(data.tracks.map((t) => [t.id, t])), [data.tracks]);
-  const maxSets = PLANS.free.entitlements.maxSavedSets;
+  const maxSets = PLANS[usePlan()].entitlements.maxSavedSets;
 
   return (
     <>
+      <BrowserDataImport account={data} />
       {summary.sampleCount > 0 ? (
         <div className="flex flex-col gap-3 rounded-md border border-accent-line bg-accent-soft px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-2.5">
@@ -436,8 +439,25 @@ function PrepStepRow({ step, index }: { step: PrepStep; index: number }) {
   );
 }
 
-function WorkspaceError({ message }: { message: string }) {
+function WorkspaceError({ message, mode }: { message: string; mode: "local" | "supabase" }) {
   const [confirming, setConfirming] = useState(false);
+  if (mode === "supabase") {
+    return (
+      <Panel className="p-6">
+        <div className="flex items-start gap-3">
+          <AlertTriangle className="mt-0.5 size-5 shrink-0 text-risk" />
+          <div>
+            <h2 className="text-[15px] font-semibold text-fg">We could not load your account</h2>
+            <p className="mt-1 text-[13px] text-fg-muted">{message}</p>
+            <p className="mt-1 text-[13px] text-fg-subtle">Nothing in your account has been changed.</p>
+            <Button size="sm" variant="secondary" className="mt-4" onClick={() => void workspaceStore.reload()}>
+              Try again
+            </Button>
+          </div>
+        </div>
+      </Panel>
+    );
+  }
   return (
     <Panel className="p-6">
       <div className="flex items-start gap-3">

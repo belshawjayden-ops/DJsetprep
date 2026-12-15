@@ -1,7 +1,6 @@
 /**
  * Persistence boundary. The UI only talks to a WorkspaceRepository, never to
- * localStorage or Supabase directly. Stage 6 adds a Supabase implementation
- * behind the same interface.
+ * localStorage or Supabase directly (see cloud-repository.ts).
  */
 import { workspaceSchema, type WorkspaceData } from "@/lib/domain/schemas";
 import { buildSampleTracks } from "./sample-tracks";
@@ -13,7 +12,8 @@ export type LoadResult =
 export interface WorkspaceRepository {
   readonly kind: "local" | "supabase";
   load(): Promise<LoadResult>;
-  save(data: WorkspaceData): Promise<void>;
+  /** prev is the last saved state, so remote repositories can write only what changed. */
+  save(data: WorkspaceData, prev?: WorkspaceData): Promise<void>;
   reset(): Promise<WorkspaceData>;
 }
 
@@ -50,6 +50,18 @@ export class LocalWorkspaceRepository implements WorkspaceRepository {
       };
     }
     return { ok: true, data: parsed.data, seeded: false };
+  }
+
+  /** Read without seeding: null when nothing usable is stored. */
+  peek(): WorkspaceData | null {
+    try {
+      const raw = this.storage.getItem(STORAGE_KEY);
+      if (raw === null) return null;
+      const parsed = workspaceSchema.safeParse(JSON.parse(raw));
+      return parsed.success ? parsed.data : null;
+    } catch {
+      return null;
+    }
   }
 
   async save(data: WorkspaceData): Promise<void> {

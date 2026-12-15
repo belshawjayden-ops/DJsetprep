@@ -3,21 +3,21 @@
 import { useWorkspace } from "@/hooks/use-workspace";
 import { PLANS } from "@/lib/billing/plans";
 import { Skeleton } from "@/components/ui/skeleton";
+import { usePlan } from "@/hooks/use-session";
 
 /** Shows the current plan and saved-set usage against its limit. */
 export function PlanUsage() {
   const ws = useWorkspace();
-  // Billing is not live: every workspace is on Free until Stripe is wired up.
-  const plan = PLANS.free;
+  const plan = PLANS[usePlan()];
   const max = plan.entitlements.maxSavedSets;
 
   return (
     <div className="rounded-md border border-ink-700 bg-ink-850 p-3">
       <div className="flex items-center justify-between">
         <span className="text-[12px] font-medium text-fg">{plan.name} plan</span>
-        <span className="text-[10px] font-medium uppercase tracking-wider text-fg-subtle">
-          Pro soon
-        </span>
+        {plan.id === "free" ? (
+          <span className="text-[10px] font-medium uppercase tracking-wider text-fg-subtle">Pro soon</span>
+        ) : null}
       </div>
       {ws.status === "ready" ? (
         <>

@@ -36,7 +36,7 @@ export const trackSchema = z.object({
   source: z.enum(TRACK_SOURCES),
   /** Rekordbox TrackID, for exact duplicate detection on re-import */
   rekordboxId: z.string().max(64).optional(),
-  /** File location from Rekordbox (file://...), also used for duplicates */
+  /** Fingerprint of the Rekordbox file location (see rekordbox/location.ts), for duplicates. Older local data may hold the raw path. */
   location: z.string().max(2048).optional(),
   /** True when energy was not provided and 5 is only a placeholder */
   energyUnset: z.boolean().optional(),

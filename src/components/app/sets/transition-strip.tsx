@@ -1,5 +1,6 @@
 "use client";
 
+import { usePlan } from "@/hooks/use-session";
 import { useState } from "react";
 import { ChevronDown, StickyNote } from "lucide-react";
 import { TIERS, TIER_LABEL, type Tier } from "@/lib/music/harmony";
@@ -70,6 +71,7 @@ export function TransitionStrip({ setId, transition: t }: { setId: string; trans
 }
 
 function Details({ setId, t }: { setId: string; t: AnalysedTransition }) {
+  const plan = usePlan();
   const [tier, setTier] = useState<Tier | "">(t.override?.tier ?? "");
   const [note, setNote] = useState(t.override?.note ?? "");
   const [saving, setSaving] = useState(false);
@@ -90,7 +92,7 @@ function Details({ setId, t }: { setId: string; t: AnalysedTransition }) {
     <div className="mb-2 mt-1 space-y-3 rounded-md border border-ink-700 bg-ink-900 p-3">
       <div className="flex items-center justify-between gap-2">
         <p className="text-[11px] uppercase tracking-[0.12em] text-fg-subtle">Why this rating</p>
-        {isPreviewOnly("free", "advancedTransitionReports") ? <ProPreviewBadge /> : null}
+        {isPreviewOnly(plan, "advancedTransitionReports") ? <ProPreviewBadge /> : null}
       </div>
       <dl className="space-y-2">
         {rows.map(([label, rowTier, name, why]) => (

@@ -1,5 +1,6 @@
 "use client";
 
+import { usePlan } from "@/hooks/use-session";
 import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { TIERS, TIER_LABEL } from "@/lib/music/harmony";
@@ -34,9 +35,10 @@ const labelFor = (_: unknown, payload: ReadonlyArray<{ payload?: CurvePoint }> |
 };
 
 export function SetAnalysisPanel({ set, analysis }: { set: DjSet; analysis: SetAnalysis }) {
+  const plan = usePlan();
   const n = analysis.curve.length;
   const total = analysis.transitions.length;
-  const preview = isPreviewOnly("free", "advancedSetAnalysis");
+  const preview = isPreviewOnly(plan, "advancedSetAnalysis");
 
   if (n < 2) {
     return (

@@ -1,6 +1,7 @@
 "use client";
 
 import { workspaceStore } from "@/lib/data/workspace-store";
+import { sessionStore } from "@/lib/auth/session-store";
 import type { SetDetails } from "@/lib/domain/set-input";
 import {
   addTracksToSet,
@@ -18,11 +19,8 @@ import {
 import { setEnergyForTracks } from "@/lib/domain/track-mutations";
 import { toast } from "@/components/ui/toast";
 import { pluralise } from "@/lib/format";
-import type { PlanId } from "@/lib/billing/plans";
 import type { TransitionOverride } from "@/lib/domain/schemas";
 
-// Billing is not live: everyone is on Free until Stripe is connected.
-const CURRENT_PLAN: PlanId = "free";
 
 function fail(err: unknown, fallback: string): false {
   toast(err instanceof Error && err.message ? err.message : fallback, "error");
@@ -35,7 +33,7 @@ export const setActions = {
   async create(details: SetDetails): Promise<string | null> {
     const id = crypto.randomUUID();
     try {
-      await workspaceStore.update((d) => createSet(d, details, { id, now: new Date(), plan: CURRENT_PLAN }));
+      await workspaceStore.update((d) => createSet(d, details, { id, now: new Date(), plan: sessionStore.plan() }));
       toast(`Created “${details.name}”`);
       return id;
     } catch (err) {
@@ -71,7 +69,7 @@ export const setActions = {
         duplicateSetAsVersion(d, id, {
           id: newId,
           now: new Date(),
-          plan: CURRENT_PLAN,
+          plan: sessionStore.plan(),
         }),
       );
       toast("Saved as a new version");

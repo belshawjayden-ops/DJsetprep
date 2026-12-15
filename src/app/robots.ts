@@ -6,8 +6,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      // The workspace runs in each visitor's browser; nothing there to index.
-      disallow: ["/dashboard", "/library", "/import", "/sets", "/login", "/signup"],
+      // Private app and account pages: nothing there to index.
+      disallow: ["/dashboard", "/library", "/import", "/sets", "/account", "/auth", "/reset-password", "/forgot-password"],
     },
     sitemap: `${getSiteUrl()}/sitemap.xml`,
   };

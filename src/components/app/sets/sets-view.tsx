@@ -1,5 +1,6 @@
 "use client";
 
+import { usePlan } from "@/hooks/use-session";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -24,7 +25,8 @@ const FREE_MAX_SETS = PLANS.free.entitlements.maxSavedSets;
 
 export function SetsView() {
   const ws = useWorkspace();
-  const atLimit = ws.status === "ready" && !canCreateSet("free", ws.data.sets.length);
+  const plan = usePlan();
+  const atLimit = ws.status === "ready" && !canCreateSet(plan, ws.data.sets.length);
 
   return (
     <div className="space-y-5">

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button";
 
 /**
- * Shown on login/signup until Supabase Auth is connected (stage 6).
+ * Shown on the auth pages when Supabase is not configured for this deployment.
  * Does not pretend to create accounts.
  */
 export function AuthPending({ mode }: { mode: "login" | "signup" }) {
@@ -14,8 +14,8 @@ export function AuthPending({ mode }: { mode: "login" | "signup" }) {
       <div className="mt-5 flex gap-3 rounded-md border border-accent-line bg-accent-soft p-3.5">
         <KeyRound className="mt-0.5 size-4 shrink-0 text-accent" />
         <p className="text-[13px] leading-relaxed text-fg-muted">
-          Accounts are not connected yet. Email sign-in arrives with Supabase in build stage 6.
-          You can use the full workspace now in local mode.
+          Accounts are not switched on for this site yet. You can use the full workspace now, saved in
+          this browser.
         </p>
       </div>
       <ButtonLink href="/dashboard" className="mt-5 w-full" size="lg">

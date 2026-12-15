@@ -1,6 +1,7 @@
 "use client";
 
 import { workspaceStore } from "@/lib/data/workspace-store";
+import { sessionStore } from "@/lib/auth/session-store";
 import type { TrackInput } from "@/lib/domain/track-input";
 import {
   LibraryLimitError,
@@ -12,10 +13,7 @@ import {
 } from "@/lib/domain/track-mutations";
 import { toast } from "@/components/ui/toast";
 import { pluralise } from "@/lib/format";
-import type { PlanId } from "@/lib/billing/plans";
 
-// Billing is not live: everyone is on Free until Stripe is connected.
-const CURRENT_PLAN: PlanId = "free";
 
 function report(err: unknown, fallback: string) {
   const msg = err instanceof LibraryLimitError || err instanceof Error ? err.message : fallback;
@@ -27,7 +25,7 @@ export const libraryActions = {
   async add(input: TrackInput): Promise<boolean> {
     try {
       await workspaceStore.update((d) =>
-        addTrack(d, input, { id: crypto.randomUUID(), now: new Date(), plan: CURRENT_PLAN }),
+        addTrack(d, input, { id: crypto.randomUUID(), now: new Date(), plan: sessionStore.plan() }),
       );
       toast(`Added “${input.title}”`);
       return true;
@@ -69,7 +67,7 @@ export const libraryActions = {
         const base = opts.replaceSamples ? removeSampleTracks(d) : d;
         return importTracks(base, items, {
           now: new Date(),
-          plan: CURRENT_PLAN,
+          plan: sessionStore.plan(),
           makeId: () => crypto.randomUUID(),
         });
       });

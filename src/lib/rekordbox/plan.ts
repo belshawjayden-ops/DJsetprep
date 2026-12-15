@@ -2,6 +2,7 @@
  * Turns parsed Rekordbox data into an import plan: which tracks are new,
  * which are duplicates, which are skipped and why. Pure; nothing is saved.
  */
+import { locationKey } from "./location";
 import type { Track } from "@/lib/domain/schemas";
 import type { TrackInput } from "@/lib/domain/track-input";
 import { canonicalKeyName, toCamelot } from "@/lib/music/camelot";
@@ -91,7 +92,7 @@ function mapTrack(raw: RekordboxTrack): Pick<ImportCandidate, "track" | "warning
       energyUnset: energy === null,
       rating: Math.max(0, Math.min(5, Math.round(raw.rating / 51))),
       rekordboxId: raw.trackId,
-      location: raw.location || undefined,
+      location: raw.location ? locationKey(raw.location) : undefined,
     },
   };
 }
@@ -123,7 +124,7 @@ export function buildImportPlan(
     : library.tracks;
 
   const existingIds = new Set(existing.map((t) => t.rekordboxId).filter(Boolean));
-  const existingLocations = new Set(existing.map((t) => t.location).filter(Boolean));
+  const existingLocations = new Set(existing.flatMap((t) => (t.location ? [locationKey(t.location)] : [])));
   const existingKeys = new Set(existing.map((t) => keyOf(t.title, t.artist)));
   const seenInFile = new Set<string>();
 
@@ -136,7 +137,7 @@ export function buildImportPlan(
 
     let status: CandidateStatus = "new";
     let reason: string | null = null;
-    if (existingIds.has(raw.trackId) || (raw.location && existingLocations.has(raw.location))) {
+    if (existingIds.has(raw.trackId) || (raw.location && existingLocations.has(locationKey(raw.location)))) {
       status = "duplicate";
       reason = "Already in your library";
     } else if (seenInFile.has(k)) {

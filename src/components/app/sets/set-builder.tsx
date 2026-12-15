@@ -1,5 +1,6 @@
 "use client";
 
+import { usePlan } from "@/hooks/use-session";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useDeferredValue, useMemo, useState, type DragEvent } from "react";
@@ -100,13 +101,14 @@ export function SetBuilder() {
 
 function Builder({ set, data }: { set: DjSet; data: WorkspaceData }) {
   const router = useRouter();
+  const planId = usePlan();
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   const byId = useMemo(() => new Map(data.tracks.map((t) => [t.id, t])), [data.tracks]);
   const analysis = useMemo(() => analyseSet(set, byId), [set, byId]);
   const plan = analysis.plan;
-  const canCopy = canCreateSet("free", data.sets.length);
+  const canCopy = canCreateSet(planId, data.sets.length);
   // BPM the plan expects for the next track added at the end.
   const nextTargetBpm =
     Math.round(

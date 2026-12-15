@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
-import { HardDrive, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Logo } from "@/components/ui/logo";
 import { ButtonLink } from "@/components/ui/button";
 import { appNav, isActive } from "@/config/app-nav";
 import { cn } from "@/lib/utils";
 import { PlanUsage } from "./plan-usage";
+import { AccountChip } from "./account-chip";
 
 /**
  * The current path is request data on pages with ids in the URL, so the
@@ -79,13 +80,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </div>
       <div className="space-y-3 border-t border-ink-700 p-3">
         <PlanUsage />
-        <div
-          className="flex items-center gap-2 rounded-md px-2 py-1.5 text-[11px] text-fg-subtle"
-          title="Your data is saved in this browser until accounts are connected."
-        >
-          <HardDrive className="size-3.5" />
-          Local mode: saved in this browser
-        </div>
+        <AccountChip onNavigate={onNavigate} />
       </div>
     </div>
   );

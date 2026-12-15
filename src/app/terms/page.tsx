@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of use" updated="11 December 2026">
+    <LegalPage title="Terms of use" updated="15 December 2026">
       <LegalSection title="About these terms">
         <p>
           These terms apply when you use DJ SetPrep, run by Jayden Belshaw. By using the site you agree
@@ -31,10 +31,22 @@ export default function TermsPage() {
 
       <LegalSection title="Early access">
         <p>
-          The product is in early development. Features may change, and things may break. In local
-          mode your data lives only in your browser, so keep your own backups, such as your original
-          Rekordbox export. We are not responsible for data lost when browser storage is cleared.
+          The product is in early development. Features may change, and things may break. Keep your
+          own backups, such as your original Rekordbox export. Without an account your data lives only in
+          your browser, and we are not responsible for data lost when browser storage is cleared.
         </p>
+      </LegalSection>
+
+      <LegalSection title="Your account">
+        <LegalList>
+          <li>You need to be at least 16 to create an account. [Confirm minimum age in legal review.]</li>
+          <li>Keep your password safe. You are responsible for what happens in your account.</li>
+          <li>One person per account.</li>
+          <li>
+            You can delete your account at any time from the Account page. We may suspend accounts that
+            break these terms, and will tell you why unless the law stops us.
+          </li>
+        </LegalList>
       </LegalSection>
 
       <LegalSection title="Plans and payment">
