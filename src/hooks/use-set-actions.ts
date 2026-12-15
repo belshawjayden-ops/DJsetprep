@@ -6,6 +6,9 @@ import {
   addTracksToSet,
   clearSet,
   createSet,
+  markSetExported,
+  markSetReviewed,
+  setTransitionOverride,
   deleteSet,
   duplicateSetAsVersion,
   moveInSet,
@@ -16,6 +19,7 @@ import { setEnergyForTracks } from "@/lib/domain/track-mutations";
 import { toast } from "@/components/ui/toast";
 import { pluralise } from "@/lib/format";
 import type { PlanId } from "@/lib/billing/plans";
+import type { TransitionOverride } from "@/lib/domain/schemas";
 
 // Billing is not live: everyone is on Free until Stripe is connected.
 const CURRENT_PLAN: PlanId = "free";
@@ -64,7 +68,11 @@ export const setActions = {
     const newId = crypto.randomUUID();
     try {
       await workspaceStore.update((d) =>
-        duplicateSetAsVersion(d, id, { id: newId, now: new Date(), plan: CURRENT_PLAN }),
+        duplicateSetAsVersion(d, id, {
+          id: newId,
+          now: new Date(),
+          plan: CURRENT_PLAN,
+        }),
       );
       toast("Saved as a new version");
       return newId;
@@ -124,6 +132,42 @@ export const setActions = {
       return true;
     } catch (err) {
       return fail(err, "Could not update energy.");
+    }
+  },
+
+  async setOverride(
+    setId: string,
+    fromId: string,
+    toId: string,
+    override: TransitionOverride | null,
+  ): Promise<boolean> {
+    try {
+      await workspaceStore.update((d) => setTransitionOverride(d, setId, fromId, toId, override, new Date()));
+      toast(
+        override && (override.tier || override.note?.trim()) ? "Transition note saved" : "Back to the suggested rating",
+      );
+      return true;
+    } catch (err) {
+      return fail(err, "Could not save the transition.");
+    }
+  },
+
+  async markReviewed(setId: string): Promise<boolean> {
+    try {
+      await workspaceStore.update((d) => markSetReviewed(d, setId, new Date()));
+      toast("Marked as reviewed");
+      return true;
+    } catch (err) {
+      return fail(err, "Could not mark the set as reviewed.");
+    }
+  },
+
+  async markExported(setId: string): Promise<boolean> {
+    try {
+      await workspaceStore.update((d) => markSetExported(d, setId, new Date()));
+      return true;
+    } catch (err) {
+      return fail(err, "Could not record the export.");
     }
   },
 };

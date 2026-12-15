@@ -97,3 +97,21 @@ export function canCreateSet(planId: PlanId, currentSetCount: number): boolean {
   const max = getEntitlements(planId).maxSavedSets;
   return max === null || currentSetCount < max;
 }
+
+/**
+ * Pro is not on sale yet, so during early access everyone can try the Pro
+ * analysis features. They are labelled "Pro preview" in the app. Turn this
+ * off when Stripe goes live and Pro becomes a paid plan.
+ */
+export const PRO_PREVIEW = true;
+
+export type ProFeature = "energyProgression" | "advancedTransitionReports" | "advancedSetAnalysis";
+
+export function hasFeature(planId: PlanId, feature: ProFeature): boolean {
+  return PRO_PREVIEW || getEntitlements(planId)[feature];
+}
+
+/** True when a feature is only available because of the early access preview. */
+export function isPreviewOnly(planId: PlanId, feature: ProFeature): boolean {
+  return PRO_PREVIEW && !getEntitlements(planId)[feature];
+}

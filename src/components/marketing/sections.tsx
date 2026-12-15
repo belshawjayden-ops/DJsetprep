@@ -23,6 +23,8 @@ import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { DashboardPreview } from "./dashboard-preview";
 import { WaitlistForm } from "./waitlist-form";
+import { PREVIEW_FEATURE } from "./preview-data";
+import { TIER_LABEL } from "@/lib/music/harmony";
 
 function Eyebrow({ children }: { children: ReactNode }) {
   return (
@@ -283,17 +285,23 @@ function EnergyVisual() {
 }
 
 function TransitionVisual() {
+  const { from, to, report } = PREVIEW_FEATURE;
+  const pct = report.bpm.percent;
   return (
     <div className="w-full max-w-[300px] rounded-md border border-ink-600 bg-ink-900 p-3 text-[11px]">
       <div className="flex items-center justify-between">
-        <span className="text-fg-muted">Tidal Logic → Northern Line</span>
-        <span className="rounded-xs bg-experimental/10 px-1.5 py-px text-experimental">Experimental</span>
+        <span className="text-fg-muted">
+          {from.title} → {to.title}
+        </span>
+        <span className="rounded-xs bg-experimental/10 px-1.5 py-px text-experimental">
+          {report.tier ? TIER_LABEL[report.tier] : "Key unknown"}
+        </span>
       </div>
       <div className="mt-3 grid grid-cols-3 gap-2 font-mono">
         {[
-          ["BPM", "+1.0"],
-          ["Key", "9B → 11B"],
-          ["Energy", "+2"],
+          ["Tempo", `${pct > 0 ? "+" : ""}${pct.toFixed(1)}%`],
+          ["Key", `${from.camelot} → ${to.camelot}`],
+          ["Energy", `${(report.energy.delta ?? 0) > 0 ? "+" : ""}${report.energy.delta ?? "n/a"}`],
         ].map(([l, v]) => (
           <div key={l} className="rounded-xs bg-ink-800 px-2 py-1.5">
             <div className="text-[9px] uppercase tracking-wider text-fg-subtle">{l}</div>
@@ -302,7 +310,7 @@ function TransitionVisual() {
         ))}
       </div>
       <p className="mt-2.5 leading-relaxed text-fg-subtle">
-        Two steps round the wheel. Can lift the room, but test it first.
+        {report.key.explanation}
       </p>
     </div>
   );
@@ -333,7 +341,7 @@ export function FeaturesSection() {
           <FeatureCard
             icon={Waypoints}
             title="Harmonic mixing assistant"
-            body="Each transition is labelled Excellent, Compatible or Experimental from Camelot relationships. They are guides, not rules: override any of them."
+            body="Each transition is rated Excellent, Compatible, Experimental or Risky from Camelot key, tempo and energy, with a plain-English reason. They are guides, not rules: override any of them and add notes."
             visual={<CamelotWheel focus="8A" active={["8A", "7A", "9A", "8B"]} size={140} />}
           />
           <FeatureCard

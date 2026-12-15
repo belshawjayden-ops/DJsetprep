@@ -1,7 +1,7 @@
 /**
  * Pure mutations for sets. The store persists the result.
  */
-import type { DjSet, WorkspaceData } from "./schemas";
+import type { DjSet, TransitionOverride, WorkspaceData } from "./schemas";
 import type { SetDetails } from "./set-input";
 import { canCreateSet, getEntitlements, type PlanId } from "@/lib/billing/plans";
 
@@ -63,8 +63,12 @@ export function duplicateSetAsVersion(
   const family = data.sets.filter((s) => s.id === root || s.versionOf === root);
   const version = Math.max(...family.map((s) => s.version)) + 1;
   const ts = opts.now.toISOString();
+  // A new version starts unreviewed and unexported.
+  const { reviewedAt: _r, exportedAt: _e, ...rest } = source;
+  void _r;
+  void _e;
   const copy: DjSet = {
-    ...source,
+    ...rest,
     id: opts.id,
     trackIds: [...source.trackIds],
     version,
@@ -131,4 +135,40 @@ export function moveInSet(data: WorkspaceData, setId: string, from: number, to: 
 export function clearSet(data: WorkspaceData, setId: string, now: Date): WorkspaceData {
   const set = findSet(data, setId);
   return replaceSet(data, { ...set, trackIds: [], updatedAt: now.toISOString() });
+}
+
+export const transitionKey = (fromId: string, toId: string) => `${fromId}>${toId}`;
+
+/** Set or clear (null / empty) the DJ's own label and note for a transition. */
+export function setTransitionOverride(
+  data: WorkspaceData,
+  setId: string,
+  fromId: string,
+  toId: string,
+  override: TransitionOverride | null,
+  now: Date,
+): WorkspaceData {
+  const set = findSet(data, setId);
+  const key = transitionKey(fromId, toId);
+  const next = { ...(set.transitionOverrides ?? {}) };
+  const note = override?.note?.trim();
+  if (!override || (!override.tier && !note)) delete next[key];
+  else next[key] = { ...(override.tier ? { tier: override.tier } : {}), ...(note ? { note } : {}) };
+  const { transitionOverrides: _old, ...rest } = set;
+  void _old;
+  return replaceSet(data, {
+    ...rest,
+    ...(Object.keys(next).length ? { transitionOverrides: next } : {}),
+    updatedAt: now.toISOString(),
+  });
+}
+
+export function markSetReviewed(data: WorkspaceData, setId: string, now: Date): WorkspaceData {
+  const set = findSet(data, setId);
+  return replaceSet(data, { ...set, reviewedAt: now.toISOString() });
+}
+
+export function markSetExported(data: WorkspaceData, setId: string, now: Date): WorkspaceData {
+  const set = findSet(data, setId);
+  return replaceSet(data, { ...set, exportedAt: now.toISOString() });
 }

@@ -31,6 +31,6 @@ Each scene is a file in `marketing/video/scenes/` exporting `{ name, run(page, s
 
 | Scene | Shows | Status |
 |---|---|---|
-| 01-plan-before-the-booth | Landing page, including the set preview mock-up | Hold until the set builder and transitions ship (stages 4 and 5) |
+| 01-plan-before-the-booth | Landing page, including the set preview mock-up | OK to post: the set builder and transition ratings are live, and the preview labels come from the same engine |
 | 02-library-sorted-for-mixing | Library: key sort, search, energy filter | OK to post |
 | 03-key-to-camelot | Add track with live Camelot conversion | OK to post |

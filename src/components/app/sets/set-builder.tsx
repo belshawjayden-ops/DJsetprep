@@ -11,6 +11,7 @@ import {
   Check,
   CopyPlus,
   Disc3,
+  Download,
   GripVertical,
   Info,
   ListMusic,
@@ -24,7 +25,10 @@ import { useWorkspace } from "@/hooks/use-workspace";
 import { setActions } from "@/hooks/use-set-actions";
 import { canCreateSet } from "@/lib/billing/plans";
 import { DEFAULT_QUERY, queryLibrary } from "@/lib/domain/library-query";
-import { hasVersions, planSet, setLabel, type PlannedSlot, type SetPlan } from "@/lib/domain/set-plan";
+import { hasVersions, setLabel, type PlannedSlot, type SetPlan } from "@/lib/domain/set-plan";
+import { analyseSet, suggestNext, type AnalysedTransition } from "@/lib/domain/set-analysis";
+import { csvFileName, setToCsv } from "@/lib/export/csv";
+import { toast } from "@/components/ui/toast";
 import type { DjSet, Track, WorkspaceData } from "@/lib/domain/schemas";
 import { formatBpm, formatDuration, formatLongDuration, pluralise } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -39,6 +43,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { KeyBadge } from "@/components/music/key-badge";
 import { EnergyMeter } from "@/components/music/energy-meter";
 import { SetForm, setToFormValues } from "./set-form";
+import { TransitionStrip } from "./transition-strip";
+import { SetAnalysisPanel } from "./set-analysis-panel";
 
 const POS_TYPE = "application/x-djsetprep-position";
 const TRACK_TYPE = "application/x-djsetprep-track";
@@ -98,12 +104,15 @@ function Builder({ set, data }: { set: DjSet; data: WorkspaceData }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   const byId = useMemo(() => new Map(data.tracks.map((t) => [t.id, t])), [data.tracks]);
-  const plan = useMemo(() => planSet(set, byId), [set, byId]);
+  const analysis = useMemo(() => analyseSet(set, byId), [set, byId]);
+  const plan = analysis.plan;
   const canCopy = canCreateSet("free", data.sets.length);
   // BPM the plan expects for the next track added at the end.
   const nextTargetBpm =
     Math.round(
-      (set.startBpm + (set.endBpm - set.startBpm) * Math.min(1, plan.targetSec ? plan.plannedSec / plan.targetSec : 0)) * 10,
+      (set.startBpm +
+        (set.endBpm - set.startBpm) * Math.min(1, plan.targetSec ? plan.plannedSec / plan.targetSec : 0)) *
+        10,
     ) / 10;
 
   return (
@@ -117,7 +126,9 @@ function Builder({ set, data }: { set: DjSet; data: WorkspaceData }) {
             <span className="truncate">{set.name}</span>
             {hasVersions(set, data.sets) ? <Badge tone="accent">v{set.version}</Badge> : null}
           </h1>
-          {set.notes ? <p className="mt-1 max-w-2xl whitespace-pre-line text-[13px] text-fg-muted">{set.notes}</p> : null}
+          {set.notes ? (
+            <p className="mt-1 max-w-2xl whitespace-pre-line text-[13px] text-fg-muted">{set.notes}</p>
+          ) : null}
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
           <Button variant="secondary" onClick={() => setEditing(true)}>
@@ -135,6 +146,29 @@ function Builder({ set, data }: { set: DjSet; data: WorkspaceData }) {
             <CopyPlus className="size-4" /> Save as new version
           </Button>
           <Button
+            variant="secondary"
+            disabled={set.trackIds.length === 0}
+            title={set.trackIds.length ? "Download a CSV prep sheet" : "Add tracks to export"}
+            onClick={() => {
+              const url = URL.createObjectURL(
+                new Blob([setToCsv(set, analysis)], {
+                  type: "text/csv;charset=utf-8",
+                }),
+              );
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = csvFileName(set);
+              document.body.append(a);
+              a.click();
+              a.remove();
+              setTimeout(() => URL.revokeObjectURL(url), 1000);
+              void setActions.markExported(set.id);
+              toast("Prep sheet downloaded");
+            }}
+          >
+            <Download className="size-4" /> Export CSV
+          </Button>
+          <Button
             variant="ghost"
             className="text-fg-subtle hover:text-risk"
             onClick={() => setConfirmDelete(true)}
@@ -147,10 +181,17 @@ function Builder({ set, data }: { set: DjSet; data: WorkspaceData }) {
 
       <PlanSummary set={set} plan={plan} />
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_400px]">
-        <RunningOrder set={set} plan={plan} onClear={() => setConfirmClear(true)} />
-        <TrackPicker set={set} tracks={data.tracks} nextTargetBpm={nextTargetBpm} />
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_400px]">
+        <RunningOrder set={set} plan={plan} transitions={analysis.transitions} onClear={() => setConfirmClear(true)} />
+        <TrackPicker
+          set={set}
+          tracks={data.tracks}
+          nextTargetBpm={nextTargetBpm}
+          lastTrack={plan.slots.at(-1)?.track ?? null}
+        />
       </div>
+
+      <SetAnalysisPanel set={set} analysis={analysis} />
 
       <Dialog open={editing} onClose={() => setEditing(false)} title="Edit set details">
         {editing ? (
@@ -187,7 +228,9 @@ function Builder({ set, data }: { set: DjSet; data: WorkspaceData }) {
         title="Clear the running order?"
         destructive
         confirmLabel="Clear"
-        body={<p>All {pluralise(set.trackIds.length, "track")} will be removed from this set. They stay in your library.</p>}
+        body={
+          <p>All {pluralise(set.trackIds.length, "track")} will be removed from this set. They stay in your library.</p>
+        }
         onClose={() => setConfirmClear(false)}
         onConfirm={async () => {
           if (await setActions.clear(set.id)) setConfirmClear(false);
@@ -210,7 +253,12 @@ function PlanSummary({ set, plan }: { set: DjSet; plan: SetPlan }) {
           <span className="text-fg-subtle"> / {formatLongDuration(plan.targetSec)}</span>
         </SummaryItem>
         <SummaryItem label={over ? "Over target" : "Left to fill"}>
-          <span className={cn("tnum font-mono", over ? "text-experimental" : plan.remainingSec === 0 ? "text-excellent" : "")}>
+          <span
+            className={cn(
+              "tnum font-mono",
+              over ? "text-experimental" : plan.remainingSec === 0 ? "text-excellent" : "",
+            )}
+          >
             {formatDuration(Math.abs(plan.remainingSec))}
           </span>
         </SummaryItem>
@@ -281,7 +329,17 @@ function readDrag(e: DragEvent): { kind: "move"; from: number } | { kind: "add";
 const isOurDrag = (e: DragEvent) =>
   e.dataTransfer.types.includes(POS_TYPE) || e.dataTransfer.types.includes(TRACK_TYPE);
 
-function RunningOrder({ set, plan, onClear }: { set: DjSet; plan: SetPlan; onClear: () => void }) {
+function RunningOrder({
+  set,
+  plan,
+  transitions,
+  onClear,
+}: {
+  set: DjSet;
+  plan: SetPlan;
+  transitions: AnalysedTransition[];
+  onClear: () => void;
+}) {
   /** Insertion point while dragging: 0..n, where n means "at the end". */
   const [dropAt, setDropAt] = useState<number | null>(null);
   const [dragging, setDragging] = useState<number | null>(null);
@@ -312,7 +370,9 @@ function RunningOrder({ set, plan, onClear }: { set: DjSet; plan: SetPlan; onCle
     <Panel>
       <PanelHeader
         title="Running order"
-        description={n ? "Drag to reorder, or use the arrows. Drop tracks from your library anywhere in the list." : undefined}
+        description={
+          n ? "Drag to reorder, or use the arrows. Drop tracks from your library anywhere in the list." : undefined
+        }
         action={
           n ? (
             <Button size="sm" variant="ghost" onClick={onClear}>
@@ -330,7 +390,10 @@ function RunningOrder({ set, plan, onClear }: { set: DjSet; plan: SetPlan; onCle
           }}
           onDragLeave={() => setDropAt(null)}
           onDrop={(e) => drop(e, 0)}
-          className={cn("m-3 rounded-md border border-dashed", dropAt === 0 ? "border-accent bg-accent-soft" : "border-ink-600")}
+          className={cn(
+            "m-3 rounded-md border border-dashed",
+            dropAt === 0 ? "border-accent bg-accent-soft" : "border-ink-600",
+          )}
         >
           <EmptyState
             icon={ListMusic}
@@ -354,6 +417,7 @@ function RunningOrder({ set, plan, onClear }: { set: DjSet; plan: SetPlan; onCle
             <OrderRow
               key={slot.track.id}
               slot={slot}
+              transition={slot.index > 0 ? transitions[slot.index - 1] : undefined}
               total={n}
               setId={set.id}
               dragging={dragging === slot.index}
@@ -389,6 +453,7 @@ function RunningOrder({ set, plan, onClear }: { set: DjSet; plan: SetPlan; onCle
 
 function OrderRow({
   slot,
+  transition,
   total,
   setId,
   dragging,
@@ -397,6 +462,7 @@ function OrderRow({
   ...drag
 }: {
   slot: PlannedSlot;
+  transition?: AnalysedTransition;
   total: number;
   setId: string;
   dragging: boolean;
@@ -410,63 +476,72 @@ function OrderRow({
   const { track: t, index } = slot;
   const off = Math.abs(slot.bpmOffset) > BPM_TOLERANCE;
   return (
-    <li
-      draggable
-      {...drag}
-      className={cn(
-        "group relative grid grid-cols-[20px_22px_minmax(0,1fr)_auto] items-center gap-x-3 px-3 py-2 sm:grid-cols-[20px_22px_52px_minmax(0,1fr)_74px_64px_78px_48px_auto]",
-        dragging ? "opacity-40" : "hover:bg-ink-850",
-      )}
-    >
+    <li draggable {...drag} className={cn("group relative", dragging && "opacity-40")}>
       {lineBefore ? <span className="pointer-events-none absolute inset-x-2 -top-px h-0.5 rounded bg-accent" /> : null}
-      {lineAfter ? <span className="pointer-events-none absolute inset-x-2 -bottom-px h-0.5 rounded bg-accent" /> : null}
-      <GripVertical className="size-4 cursor-grab text-fg-subtle active:cursor-grabbing" aria-hidden />
-      <span className="tnum text-right font-mono text-[12px] text-fg-subtle">{index + 1}</span>
-      <span className="tnum hidden font-mono text-[11px] text-fg-subtle sm:block" title="Starts at">
-        {formatDuration(slot.startSec)}
-      </span>
-      <div className="min-w-0">
-        <p className="truncate text-[13px] text-fg">{t.title}</p>
-        <p className="truncate text-[11px] text-fg-subtle">
-          {t.artist}
-          <span className="sm:hidden">
-            {" "}
-            · {formatBpm(t.bpm)} BPM · {t.camelotKey ?? "no key"} · {formatDuration(t.durationSec)}
-          </span>
-        </p>
-      </div>
-      <div className="hidden text-right sm:block">
-        <p className="tnum font-mono text-[12px] text-fg-muted">{formatBpm(t.bpm)}</p>
-        <p
-          className={cn("tnum font-mono text-[10px]", off ? "text-experimental" : "text-fg-subtle")}
-          title={`The tempo plan expects about ${formatBpm(slot.targetBpm)} BPM here`}
-        >
-          {off ? `${slot.bpmOffset > 0 ? "+" : ""}${formatBpm(slot.bpmOffset)} vs plan` : `plan ${formatBpm(slot.targetBpm)}`}
-        </p>
-      </div>
-      <span className="hidden sm:block">
-        <KeyBadge camelot={t.camelotKey} />
-      </span>
-      <span className="hidden sm:block">
-        <EnergyMeter value={t.energy} unset={t.energyUnset} />
-      </span>
-      <span className="tnum hidden text-right font-mono text-[12px] text-fg-subtle sm:block">
-        {formatDuration(t.durationSec)}
-      </span>
-      <div className="flex justify-end gap-0.5">
-        <IconButton label={`Move ${t.title} up`} disabled={index === 0} onClick={() => setActions.move(setId, index, index - 1)}>
-          <ArrowUp className="size-3.5" />
-        </IconButton>
-        <IconButton
-          label={`Move ${t.title} down`}
-          disabled={index === total - 1}
-          onClick={() => setActions.move(setId, index, index + 1)}
-        >
-          <ArrowDown className="size-3.5" />
-        </IconButton>
-        <IconButton label={`Remove ${t.title} from set`} danger onClick={() => setActions.removeTrack(setId, t.id)}>
-          <X className="size-3.5" />
-        </IconButton>
+      {lineAfter ? (
+        <span className="pointer-events-none absolute inset-x-2 -bottom-px h-0.5 rounded bg-accent" />
+      ) : null}
+      {transition ? <TransitionStrip setId={setId} transition={transition} /> : null}
+      <div
+        className={cn(
+          "grid grid-cols-[20px_22px_minmax(0,1fr)_auto] items-center gap-x-3 px-3 py-2 sm:grid-cols-[20px_22px_52px_minmax(0,1fr)_74px_64px_78px_48px_auto]",
+          !dragging && "hover:bg-ink-850",
+        )}
+      >
+        <GripVertical className="size-4 cursor-grab text-fg-subtle active:cursor-grabbing" aria-hidden />
+        <span className="tnum text-right font-mono text-[12px] text-fg-subtle">{index + 1}</span>
+        <span className="tnum hidden font-mono text-[11px] text-fg-subtle sm:block" title="Starts at">
+          {formatDuration(slot.startSec)}
+        </span>
+        <div className="min-w-0">
+          <p className="truncate text-[13px] text-fg">{t.title}</p>
+          <p className="truncate text-[11px] text-fg-subtle">
+            {t.artist}
+            <span className="sm:hidden">
+              {" "}
+              · {formatBpm(t.bpm)} BPM · {t.camelotKey ?? "no key"} · {formatDuration(t.durationSec)}
+            </span>
+          </p>
+        </div>
+        <div className="hidden text-right sm:block">
+          <p className="tnum font-mono text-[12px] text-fg-muted">{formatBpm(t.bpm)}</p>
+          <p
+            className={cn("tnum font-mono text-[10px]", off ? "text-experimental" : "text-fg-subtle")}
+            title={`The tempo plan expects about ${formatBpm(slot.targetBpm)} BPM here`}
+          >
+            {off
+              ? `${slot.bpmOffset > 0 ? "+" : ""}${formatBpm(slot.bpmOffset)} vs plan`
+              : `plan ${formatBpm(slot.targetBpm)}`}
+          </p>
+        </div>
+        <span className="hidden sm:block">
+          <KeyBadge camelot={t.camelotKey} />
+        </span>
+        <span className="hidden sm:block">
+          <EnergyMeter value={t.energy} unset={t.energyUnset} />
+        </span>
+        <span className="tnum hidden text-right font-mono text-[12px] text-fg-subtle sm:block">
+          {formatDuration(t.durationSec)}
+        </span>
+        <div className="flex justify-end gap-0.5">
+          <IconButton
+            label={`Move ${t.title} up`}
+            disabled={index === 0}
+            onClick={() => setActions.move(setId, index, index - 1)}
+          >
+            <ArrowUp className="size-3.5" />
+          </IconButton>
+          <IconButton
+            label={`Move ${t.title} down`}
+            disabled={index === total - 1}
+            onClick={() => setActions.move(setId, index, index + 1)}
+          >
+            <ArrowDown className="size-3.5" />
+          </IconButton>
+          <IconButton label={`Remove ${t.title} from set`} danger onClick={() => setActions.removeTrack(setId, t.id)}>
+            <X className="size-3.5" />
+          </IconButton>
+        </div>
       </div>
     </li>
   );
@@ -504,20 +579,43 @@ function IconButton({
 
 /* --------------------------------------------------------------- Picker */
 
-function TrackPicker({ set, tracks, nextTargetBpm }: { set: DjSet; tracks: Track[]; nextTargetBpm: number }) {
+function TrackPicker({
+  set,
+  tracks,
+  nextTargetBpm,
+  lastTrack,
+}: {
+  set: DjSet;
+  tracks: Track[];
+  nextTargetBpm: number;
+  lastTrack: Track | null;
+}) {
   const [search, setSearch] = useState("");
   const [nearPlan, setNearPlan] = useState(false);
+  const [mixes, setMixes] = useState(false);
   const [hideAdded, setHideAdded] = useState(true);
   const [limit, setLimit] = useState(PICKER_PAGE);
   const deferred = useDeferredValue(search);
   const inSet = useMemo(() => new Set(set.trackIds), [set.trackIds]);
 
   const results = useMemo(() => {
-    const base = queryLibrary(tracks, { ...DEFAULT_QUERY, search: deferred, sortKey: "bpm", sortDir: "asc" });
-    return base.filter(
-      (t) => (!hideAdded || !inSet.has(t.id)) && (!nearPlan || Math.abs(t.bpm - nextTargetBpm) <= NEAR_BPM),
-    );
-  }, [tracks, deferred, hideAdded, inSet, nearPlan, nextTargetBpm]);
+    const base = queryLibrary(tracks, {
+      ...DEFAULT_QUERY,
+      search: deferred,
+      sortKey: "bpm",
+      sortDir: "asc",
+    });
+    const keep = (t: Track) =>
+      (!hideAdded || !inSet.has(t.id)) && (!nearPlan || Math.abs(t.bpm - nextTargetBpm) <= NEAR_BPM);
+    if (mixes && lastTrack) {
+      // Best matches first, so the DJ sees the safest next track at the top.
+      const allowed = new Set(base.filter(keep).map((t) => t.id));
+      return suggestNext(lastTrack, tracks, inSet, Infinity)
+        .filter((x) => allowed.has(x.track.id))
+        .map((x) => x.track);
+    }
+    return base.filter(keep);
+  }, [tracks, deferred, hideAdded, inSet, nearPlan, nextTargetBpm, mixes, lastTrack]);
   const visible = results.slice(0, limit);
 
   return (
@@ -543,6 +641,17 @@ function TrackPicker({ set, tracks, nextTargetBpm }: { set: DjSet; tracks: Track
             <Checkbox checked={nearPlan} onChange={(e) => setNearPlan(e.target.checked)} />
             Near plan ({formatBpm(nextTargetBpm)} ±{NEAR_BPM} BPM)
           </label>
+          <label
+            className={cn("flex items-center gap-2", !lastTrack && "opacity-50")}
+            title={lastTrack ? `Key and tempo work after ${lastTrack.title}` : "Add a track first"}
+          >
+            <Checkbox
+              checked={mixes && !!lastTrack}
+              disabled={!lastTrack}
+              onChange={(e) => setMixes(e.target.checked)}
+            />
+            Mixes with last track
+          </label>
           <label className="flex items-center gap-2">
             <Checkbox checked={hideAdded} onChange={(e) => setHideAdded(e.target.checked)} />
             Hide tracks in set
@@ -561,7 +670,9 @@ function TrackPicker({ set, tracks, nextTargetBpm }: { set: DjSet; tracks: Track
           }
         />
       ) : results.length === 0 ? (
-        <p className="px-4 py-8 text-center text-[13px] text-fg-subtle">No tracks match.</p>
+        <p className="px-4 py-8 text-center text-[13px] text-fg-subtle">
+          {mixes && lastTrack ? `Nothing in your library mixes cleanly after ${lastTrack.title}.` : "No tracks match."}
+        </p>
       ) : (
         <ul className="max-h-[60vh] divide-y divide-ink-800 overflow-y-auto lg:max-h-[calc(100vh-17rem)]">
           {visible.map((t) => {
@@ -575,7 +686,10 @@ function TrackPicker({ set, tracks, nextTargetBpm }: { set: DjSet; tracks: Track
                   e.dataTransfer.setData("text/plain", `${t.artist} - ${t.title}`);
                   e.dataTransfer.effectAllowed = "copy";
                 }}
-                className={cn("flex items-center gap-3 px-3 py-2", added ? "opacity-50" : "cursor-grab hover:bg-ink-850")}
+                className={cn(
+                  "flex items-center gap-3 px-3 py-2",
+                  added ? "opacity-50" : "cursor-grab hover:bg-ink-850",
+                )}
               >
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[13px] text-fg">{t.title}</p>

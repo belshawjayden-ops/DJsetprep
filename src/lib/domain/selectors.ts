@@ -117,13 +117,16 @@ export interface PrepStep {
 
 /**
  * The DJ's preparation workflow with status derived from their data.
- * Review/export are only marked done once Stage 5 records that state;
- * until then they are never shown as complete.
+ * Review and export are done once a set has been marked reviewed / exported.
  */
 export function prepChecklist(data: WorkspaceData): PrepStep[] {
   const ownTracks = data.tracks.filter((t) => t.source !== "sample").length;
   const hasTracks = data.tracks.length > 0;
   const hasSetWithTracks = data.sets.some((s) => s.trackIds.length >= 2);
+  const metadataComplete =
+    hasTracks && data.tracks.every((t) => t.camelotKey !== null && !t.energyUnset);
+  const reviewed = data.sets.some((s) => s.reviewedAt && s.trackIds.length >= 2);
+  const exported = data.sets.some((s) => s.exportedAt);
 
   const raw: Array<Omit<PrepStep, "status"> & { done: boolean }> = [
     {
@@ -139,9 +142,13 @@ export function prepChecklist(data: WorkspaceData): PrepStep[] {
     {
       id: "library",
       label: "Check BPM, key and energy",
-      detail: hasTracks ? "Tidy metadata before you plan" : "Add tracks first",
+      detail: !hasTracks
+        ? "Add tracks first"
+        : metadataComplete
+          ? "Every track has a key and energy rating"
+          : "Some tracks are missing a key or energy rating",
       href: "/library",
-      done: false,
+      done: metadataComplete,
     },
     {
       id: "set",
@@ -153,16 +160,16 @@ export function prepChecklist(data: WorkspaceData): PrepStep[] {
     {
       id: "review",
       label: "Review transitions and energy",
-      detail: "Camelot, BPM jumps and energy flow",
+      detail: reviewed ? "A set has been reviewed" : "Camelot, BPM jumps and energy flow",
       href: "/sets",
-      done: false,
+      done: reviewed,
     },
     {
       id: "export",
       label: "Export your prep sheet",
-      detail: "CSV for the booth or your notes",
+      detail: exported ? "Prep sheet exported" : "CSV for the booth or your notes",
       href: "/sets",
-      done: false,
+      done: exported,
     },
   ];
 

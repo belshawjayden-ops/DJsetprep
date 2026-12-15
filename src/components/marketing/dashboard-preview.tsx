@@ -17,6 +17,7 @@ const labelStyle: Record<PreviewLabel, string> = {
   Excellent: "text-excellent border-excellent/30 bg-excellent/10",
   Compatible: "text-accent-hover border-accent-line bg-accent-soft",
   Experimental: "text-experimental border-experimental/30 bg-experimental/10",
+  Risky: "text-risk border-risk/30 bg-risk/10",
 };
 
 /**

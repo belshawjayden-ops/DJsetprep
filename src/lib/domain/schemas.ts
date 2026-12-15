@@ -44,6 +44,16 @@ export const trackSchema = z.object({
 
 export type Track = z.infer<typeof trackSchema>;
 
+export const TIER_VALUES = ["excellent", "compatible", "experimental", "risk"] as const;
+
+/** A DJ's own call on a transition, keyed "<fromTrackId>><toTrackId>". */
+export const transitionOverrideSchema = z.object({
+  tier: z.enum(TIER_VALUES).optional(),
+  note: z.string().trim().max(280).optional(),
+});
+
+export type TransitionOverride = z.infer<typeof transitionOverrideSchema>;
+
 export const djSetSchema = z.object({
   id: z.string().min(1),
   name: z.string().trim().min(1, "Give your set a name").max(120),
@@ -55,6 +65,11 @@ export const djSetSchema = z.object({
   /** Id of the first set in this family of versions. Absent on originals. */
   versionOf: z.string().min(1).optional(),
   notes: z.string().max(2000).optional(),
+  transitionOverrides: z.record(z.string().max(200), transitionOverrideSchema).optional(),
+  /** When the DJ marked transitions and energy as reviewed. */
+  reviewedAt: z.iso.datetime().optional(),
+  /** When the prep sheet was last exported. */
+  exportedAt: z.iso.datetime().optional(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });
